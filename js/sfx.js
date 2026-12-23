@@ -14,11 +14,11 @@ const DDTSfx = (() => {
     phone_ring: 0.6, vm_ping: 0.6, ui_tap: 0.45, ui_select: 0.5, espresso_loop: 0.04 };
   let root = '';
   try { const s = document.currentScript && document.currentScript.src; if (s) root = s.replace(/js\/sfx\.js.*$/, ''); } catch (e) {}
-  let ac = null, out = null; const buf = {}, loading = {};
+  let ac = null, out = null, level = (() => { try { return DDTShell.opt('sfx'); } catch (e) { return 1; } })(), quiet = false; const buf = {}, loading = {};
   const muted = () => { try { return localStorage.getItem('ddt_sfx_mute') === '1'; } catch (e) { return false; } };
   function ctx() {
-    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = 1; out.connect(ac.destination); } catch (e) { return null; } }
-    if (ac.state === 'suspended') ac.resume().catch(() => {});
+    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); out = ac.createGain(); out.gain.value = level; out.connect(ac.destination); } catch (e) { return null; } }
+    if (ac.state === 'suspended' && !quiet) ac.resume().catch(() => {});
     return ac;
   }
   function get(name) {
@@ -47,6 +47,8 @@ const DDTSfx = (() => {
   try { if (navigator.userActivation && navigator.userActivation.hasBeenActive) setTimeout(warm, 0); } catch (e) {}
 
   return {
+    gain(v) { level = v; if (out) out.gain.value = v; },
+    hush(h) { quiet = !!h; if (ac) (h ? ac.suspend() : ac.resume()).catch(() => {}); },   // the pause menu: every loop and growl holds its breath
     play: (name, o) => start(name, o),
     loop: (name, o) => start(name, { ...(o || {}), loop: true }),
     // swap a story page's synth sounds for recorded ones (keeps the synth for anything not listed)

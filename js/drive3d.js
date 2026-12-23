@@ -339,7 +339,7 @@ function drive3d(choice, opts) {
   rc.onpointerup = rc.onpointercancel = rc.onlostpointercapture = e => { pts.delete(e.pointerId); retouch(); };
   addEventListener('pointerup', e => { if (pts.delete(e.pointerId)) retouch(); }); addEventListener('blur', () => { pts.clear(); retouch(); });
   const say = (m, s = 1.4) => { msg = (opts.endless || RACE) && m ? m.replace(/ ?\+\d+ MIN/, '') : m; msgT = s; };   /* no clock in the Driving Game, so no lost-minutes */
-  if (typeof DDT !== 'undefined' && DDT.DEV) window.__moose = () => { const c = { kind: 'moose', seg: Math.floor((pos + PZ) / SEG), off: px, dir: -1, hit: true, react: 0.001 }; critters.push(c); }; window.__crash = () => bursts.push({ t: 0, side: 0.3, big: false }); window.__turk = () => critters.push({ kind: 'turkeys', seg: 0, off: 0, dir: 1, hit: true, fly: 0.001, flyDir: 1 }); window.__deer = (d = 1) => critters.push({ kind: 'deer', seg: 0, off: 0, dir: d, hit: true, fly: 0.001, flyDir: d });   // dev: test the windshield deer
+  if (typeof DDT !== 'undefined' && DDT.DEV) window.__moose = () => { const c = { kind: 'moose', seg: Math.floor((pos + PZ) / SEG), off: px, dir: -1, hit: true, react: 0.001 }; critters.push(c); }; window.__crash = () => DDTShell.buzz(c.onc ? 500 : 280, 1); bursts.push({ t: 0, side: 0.3, big: false }); window.__turk = () => critters.push({ kind: 'turkeys', seg: 0, off: 0, dir: 1, hit: true, fly: 0.001, flyDir: 1 }); window.__deer = (d = 1) => critters.push({ kind: 'deer', seg: 0, off: 0, dir: d, hit: true, fly: 0.001, flyDir: d });   // dev: test the windshield deer
   const sfx = (n, o) => { if (typeof DDTSfx !== 'undefined') DDTSfx.play(n, o); };
   const HONKS = ['horn', 'horn_long', 'horn_short1', 'horn_short2', 'horn_beep'], honk = o => sfx(HONKS[Math.floor(Math.random() * HONKS.length)], o);   /* one honk, a long honk, or a little toot: never the whole honk-honk-honk */   /* DDTSfx is a top-level const: it's never on window */
   // ---------- the windshield: cracks that stick around (and grow with every hit), bugs, mud, and now and then some weather ----------
@@ -423,6 +423,7 @@ function drive3d(choice, opts) {
     function frame(ms) { try { frame0(ms); } catch (e) { if (!window.__dErr) { window.__dErr = 1; console.error('drive error:', e && e.stack || e); } for (let i = 0; i < 16; i++) r.restore(); if (!done) requestAnimationFrame(frame); } }   /* one bad frame never freezes the drive */
     function frame0(ms) {
       if (done) return;
+      window.DDT_DRIVING = true; if (window.DDT_PAUSED) { last = ms; requestAnimationFrame(frame); return; }
       if (last === null) last = ms;
       const dt = Math.min(0.05, (ms - last) / 1000); last = ms; if (vanReady() && artReady()) { if (!artOK) { artOK = true; for (const c of cars) c.hw = (c.img.width || 44) * c.sc / 320; } t += dt; }   /* the clock doesn't start until the art is in */
       const live = t > 1.2;   /* hands on the wheel at GO, not before */
@@ -486,7 +487,7 @@ function drive3d(choice, opts) {
           if (gap > -0.02 && gap < 0.2 && inv <= 0) { combo = comboT > 0 ? combo + 1 : 1; comboT = 2.5; DS.near++; DS.bestCombo = Math.max(DS.bestCombo, combo); if (Math.random() < 0.05) honk(); if (c.yukon) say(["ROD: SO CLOSE.", "ROD: NEXT TIME.", "ROD: SHE DIDN'T EVEN SIGNAL."][Math.floor(Math.random() * 3)], 1.6);   /* now and then, they lean on the horn */ const pts = 100 * combo * (c.onc ? 2 : 1); score += pts; say(`${c.onc ? 'WHOA! ' : ''}NEAR MISS +${pts}${combo > 1 ? ` (x${combo})` : ''}`, 1); } }   /* threading the needle pays */
         c.prevAhead = ahead;
         if (live && inv <= 0 && ahead > -SEG * 0.6 && ahead < SEG * (c.truck ? 1.6 : 1.1) && Math.abs(px - c.off) < c.hw + VAN_HW - 0.03) {
-          bursts.push({ t: 0, side: Math.max(-1, Math.min(1, (c.off - px) * 2.5)), big: c.onc || c.truck }); crashes++; inv = 1.4; shake = c.onc ? 0.6 : 0.35; hurtGlass(glassFor[c.onc ? 'onc' : c.truck ? 'truck' : 'car']);
+          DDTShell.buzz(c.onc ? 500 : 280, 1); bursts.push({ t: 0, side: Math.max(-1, Math.min(1, (c.off - px) * 2.5)), big: c.onc || c.truck }); crashes++; inv = 1.4; shake = c.onc ? 0.6 : 0.35; hurtGlass(glassFor[c.onc ? 'onc' : c.truck ? 'truck' : 'car']);
           const p = c.onc ? 20 : c.truck ? 14 : 10; /* a crash costs real time: exchanging info, checking the bumper */ penalty += p; STATS[c.onc ? 'headons' : c.truck ? 'trucks' : 'cars']++; STATS.lost += p; speed = c.onc ? 0 : Math.min(speed, Math.abs(c.speed) * 0.6);
           if (!c.truck) { c.spin = 1.6; c.spinDir = px < c.off ? 1 : -1; c.speed *= 0.3; }   // the car you hit spins out (log trucks just shrug)
           px += c.onc ? (px < c.off ? -0.4 : 0.4) : (px < c.off ? -0.3 : 0.3);
@@ -516,7 +517,7 @@ function drive3d(choice, opts) {
         for (const c of cars) { if (c.parked || c.onc || c.spin > 0) continue; const behind = (pos + PZ) - c.z;
           if (behind > 0 && behind < SEG * 0.9 && Math.abs(px - c.off) < c.hw + 0.13 && c.speed > speed + 2 * MPH && inv <= 0) {   /* REAR-ENDED */
             crashes++; DS.rear++; inv = 1.4; shake = 0.45; hurtGlass(1); speed = Math.min(TOP, speed + 6 * MPH); c.z = pos + PZ - SEG * 1.4; { const nl = c.lane === 1 ? 2 : 1; c.blink = 0.4; c.next = nl; c.prev = c.lane; c.tailgater = false; }   /* they bump you, then swing out and go around */
-            bursts.push({ t: 0, side: 0, big: false }); sfx('car_crash'); honk({ vol: 0.5 }); say('REAR-ENDED!', 1.2); } }
+            DDTShell.buzz(c.onc ? 500 : 280, 1); bursts.push({ t: 0, side: 0, big: false }); sfx('car_crash'); honk({ vol: 0.5 }); say('REAR-ENDED!', 1.2); } }
       }
       // ---- no car can ever be inside another car ----
       // anything sharing a lane with a car just ahead of it is held back a safe gap and matches its speed;
@@ -602,11 +603,11 @@ function drive3d(choice, opts) {
       if (sqCall) { if (sqCall.ring > 0) sqCall.ring -= dt; else { sqCall.t += dt; if (sqCall.t > sqCall.c.lines.length * 2.8 + 0.6) sqCall = null; } }
       if (window.DRV && DRV.src) DRV.src.playbackRate.value = 0.7 + 0.6 * ratio;
       draw(gas, brake, steer);
-      if (opts.endless) { const mi = pos / SEG / SEG_PER_MI; if (crashes >= 20 || pos >= (N - 40) * SEG) { done = true; removeEventListener('keydown', kd); removeEventListener('keyup', ku); rc.onpointerdown = rc.onpointerup = rc.onpointermove = rc.onpointercancel = null;
+      if (opts.endless) { const mi = pos / SEG / SEG_PER_MI; if (crashes >= 20 || pos >= (N - 40) * SEG) { done = true; window.DDT_DRIVING = false; removeEventListener('keydown', kd); removeEventListener('keyup', ku); rc.onpointerdown = rc.onpointerup = rc.onpointermove = rc.onpointercancel = null;
           say(crashes >= 20 ? 'THE VAN IS TOTALED.' : 'YOU DROVE OFF THE MAP!', 2.5); draw(false, true, 0); if (rainSnd) { rainSnd.stop(); rainSnd = null; }
           setTimeout(() => { rc.style.display = 'none'; res({ crashes, mins: 0, miles: mi, score: score + Math.floor(distPts), rec: { ...DS, cars: STATS.cars, trucks: STATS.trucks, headons: STATS.headons, deer: STATS.deer || 0, moose: STATS.moose || 0, turkeys: STATS.turkeys || 0, squirrel: STATS.squirrel || 0, raccoon: STATS.raccoon || 0 } }); }, 1400); return; } }   /* the Driving Game: three crashes and you're done */
       if (!opts.endless && pos >= (N - 40) * SEG) {
-        done = true; removeEventListener('keydown', kd); removeEventListener('keyup', ku); rc.onpointerdown = rc.onpointerup = rc.onpointermove = rc.onpointercancel = null;
+        done = true; window.DDT_DRIVING = false; removeEventListener('keydown', kd); removeEventListener('keyup', ku); rc.onpointerdown = rc.onpointerup = rc.onpointermove = rc.onpointercancel = null;
         const mins = Math.round(opts.leave + play * MIN_PER_S + penalty);
         say('MADE IT!', 2); draw(false, true, 0);
         if (!opts.arcade) try { const sv = DDT.get(), T = sv.stats = sv.stats || {}; for (const k in STATS) T[k] = (T[k] || 0) + STATS[k]; T.drives = (T.drives || 0) + 1; T.miles = (T.miles || 0) + Math.round(TOTAL_MI); if (RIVAL) T[rivalWon ? 'racesLost' : 'racesWon'] = (T[rivalWon ? 'racesLost' : 'racesWon'] || 0) + 1; DDT.save(sv); } catch (e) {}
@@ -617,7 +618,7 @@ function drive3d(choice, opts) {
 
     function draw(gas, brake, steer) {
       r.save();
-      if (shake > 0) r.translate((Math.random() - .5) * 6 * shake * 2, (Math.random() - .5) * 4 * shake * 2);
+      if (shake > 0 && DDTShell.opt('shake')) r.translate((Math.random() - .5) * 6 * shake * 2, (Math.random() - .5) * 4 * shake * 2);
       // sky
       if (!draw.sky) { draw.sky = r.createLinearGradient(0, 0, 0, HORIZON + 10); draw.sky.addColorStop(0, SEA.sky[0]); draw.sky.addColorStop(1, SEA.sky[1]); }
       r.fillStyle = draw.sky; r.fillRect(-10, -10, W + 20, HORIZON + 30);
@@ -813,7 +814,7 @@ function drive3d(choice, opts) {
       r.fillStyle = '#fff'; r.fillText(from.slice(0, 8), 166, 10); r.textAlign = 'right'; r.fillText(to.slice(0, 9), 474, 10); r.textAlign = 'left'; }
       const prog = Math.min(1, pos / ((N - 40) * SEG));
       if (!opts.endless && !RACE) { const L = LEGS_HERE[(segAt(pos) || {}).leg || 0]; if (L) { r.font = '6px "Press Start 2P", monospace'; r.textAlign = 'left'; r.fillStyle = 'rgba(16,21,31,.7)'; r.fillRect(4, 24, 8 + (L.rt + '  ' + L.name).length * 6, 12); r.fillStyle = '#f7c418'; r.fillText(L.rt + '  ' + L.name, 8, 30); r.font = '8px "Press Start 2P", monospace'; } }
-      if (!opts.endless) { const bx = RACE ? 200 : 238, bw = RACE ? 200 : 150; r.fillStyle = '#2c3326'; r.fillRect(bx, 7, bw, 6); r.fillStyle = '#7bd65b'; r.fillRect(bx, 7, bw * prog, 6);
+      if (!opts.endless) { const bx = 256, bw = RACE ? 144 : 132; r.fillStyle = '#2c3326'; r.fillRect(bx, 7, bw, 6); r.fillStyle = '#7bd65b'; r.fillRect(bx, 7, bw * prog, 6);
         if (RIVAL) { const rp = Math.min(1, rz / ((N - 40) * SEG)); r.fillStyle = '#e9665a'; r.fillRect(bx - 2 + bw * rp, 3, 4, 14); }   /* the Clog Kings' van on the track */
         r.fillStyle = '#f7c418'; r.fillRect(bx - 2 + bw * prog, 5, 4, 10); }
       // speedometer
@@ -823,7 +824,7 @@ function drive3d(choice, opts) {
         const gap = Math.round((rz - pos - PZ) / SEG), left = Math.max(0, (1 - prog) * TOTAL_MI);
         box(6, 132, crashes ? `CRASHES ${crashes}` : 'NO CRASHES', crashes ? '#e9665a' : '#7bd65b'); box(150, 84, `${left.toFixed(1)} MI`, '#7bd65b');
         box(242, 150, gap > 0 ? `KINGS +${gap}` : gap < 0 ? `YOU LEAD +${-gap}` : 'NECK & NECK', gap > 0 ? '#e9665a' : '#7bd65b'); }
-      if (crashes && !opts.endless && !RACE) { r.fillStyle = '#e9665a'; r.textAlign = 'right'; r.fillText('CRASHES ' + crashes, W - 6, 52); r.textAlign = 'left'; }
+      if (crashes && !opts.endless && !RACE) { r.fillStyle = 'rgba(16,21,31,.7)'; r.fillRect(W - 86, 45, 80, 13); r.fillStyle = '#ff8a7a'; r.textAlign = 'right'; r.fillText('CRASHES ' + crashes, W - 10, 52); r.textAlign = 'left'; }
       if (opts.endless) { const mi = pos / SEG / SEG_PER_MI, box = (x, w, txt, col, al) => { r.fillStyle = 'rgba(16,21,31,.7)'; r.fillRect(x, 26, w, 18); r.fillStyle = col; r.textAlign = al || 'center'; r.fillText(txt, al === 'left' ? x + 6 : x + w / 2, 35); r.textAlign = 'left'; };   /* same panels as the MPH */
         { const x = 6, w = 132; r.fillStyle = 'rgba(16,21,31,.7)'; r.fillRect(x, 26, w, 18); const f = 1 - crashes / 20; r.fillStyle = '#2c3326'; r.fillRect(x + 6, 31, w - 52, 8); r.fillStyle = crashes > 14 ? '#e9665a' : crashes > 8 ? '#f7c418' : '#7bd65b'; r.fillRect(x + 6, 31, (w - 52) * f, 8); r.fillStyle = '#fff'; r.textAlign = 'right'; r.fillText(`${20 - crashes}`, x + w - 6, 35); r.textAlign = 'left'; }   /* van health, top left */
         box(150, 84, `${mi.toFixed(1)} MI`, '#7bd65b'); box(242, 150, `${(score + Math.floor(distPts)).toLocaleString()} PTS`, '#f7c418'); 
@@ -853,12 +854,12 @@ function drive3d(choice, opts) {
       if (true) {   // brake in both corners, gas = both thumbs (keyboard: ▲)
         if (DRIFT) { const dh = key.X || touch.X, dl = dh && (key.L || touch.L), dr = dh && (key.R || touch.R);   /* ◀ DRIFT and DRIFT ▶ in the corners */
           r.textAlign = 'center';
-          r.fillStyle = dl ? 'rgba(247,196,24,.75)' : 'rgba(16,21,31,.55)'; r.fillRect(4, H - 46, 96, 40); r.fillStyle = '#fff'; r.fillText('◀ DRIFT', 52, H - 26);
-          r.fillStyle = dr ? 'rgba(247,196,24,.75)' : 'rgba(16,21,31,.55)'; r.fillRect(W - 100, H - 46, 96, 40); r.fillStyle = '#fff'; r.fillText('DRIFT ▶', W - 52, H - 26);
+          r.fillStyle = dl ? 'rgba(247,196,24,.75)' : 'rgba(16,21,31,.55)'; r.fillRect(4, H - 46, 96, 40); r.fillStyle = '#fff'; r.fillText(DDTShell.mode === 'pad' ? '◀ + RB' : DDTShell.mode === 'keys' ? '◀ + SPACE' : '◀ DRIFT', 52, H - 26);
+          r.fillStyle = dr ? 'rgba(247,196,24,.75)' : 'rgba(16,21,31,.55)'; r.fillRect(W - 100, H - 46, 96, 40); r.fillStyle = '#fff'; r.fillText(DDTShell.mode === 'pad' ? 'RB + ▶' : DDTShell.mode === 'keys' ? 'SPACE + ▶' : 'DRIFT ▶', W - 52, H - 26);
           for (const bx of [4, W - 100]) { r.fillStyle = '#222'; r.fillRect(bx, H - 50, 96, 4); r.fillStyle = dmeter > 0.8 ? '#ff7a2a' : '#f7c418'; r.fillRect(bx, H - 50, 96 * dmeter, 4); } r.textAlign = 'left'; }
-        else { r.fillStyle = brake ? 'rgba(233,102,90,.6)' : 'rgba(16,21,31,.45)'; r.fillRect(4, H - 46, 92, 40); r.fillRect(W - 96, H - 46, 92, 40);
+        else if (DDTShell.mode === 'touch') { r.fillStyle = brake ? 'rgba(233,102,90,.6)' : 'rgba(16,21,31,.45)'; r.fillRect(4, H - 46, 92, 40); r.fillRect(W - 96, H - 46, 92, 40);
         r.fillStyle = '#fff'; r.textAlign = 'center'; r.fillText(brake ? 'BRAKE!' : '▼ BRAKE', 50, H - 26); r.fillText(brake ? 'BRAKE!' : '▼ BRAKE', W - 50, H - 26); }
-        if (gas) { r.fillStyle = '#7bd65b'; r.textAlign = 'right'; r.fillText('GAS!', W - 10, crashes ? 66 : 52); } r.textAlign = 'left';
+        if (gas) { r.fillStyle = 'rgba(16,21,31,.7)'; r.fillRect(W - 46, crashes ? 59 : 45, 40, 13); r.fillStyle = '#7bd65b'; r.textAlign = 'right'; r.fillText('GAS!', W - 10, crashes ? 66 : 52); } r.textAlign = 'left';
       } else {
         r.fillStyle = gas ? 'rgba(123,214,91,.6)' : 'rgba(16,21,31,.45)'; r.fillRect(4, H - 46, 92, 40);
         r.fillStyle = brake ? 'rgba(233,102,90,.6)' : 'rgba(16,21,31,.45)'; r.fillRect(W - 96, H - 46, 92, 40);
@@ -872,7 +873,7 @@ function drive3d(choice, opts) {
       } else if (t < 2.0) {
         r.fillStyle = 'rgba(16,21,31,.9)'; r.fillRect(110, 70, 260, 90);
         r.fillStyle = '#f7c418'; r.textAlign = 'center'; r.fillText((opts.route || 'ROUTE 2').toUpperCase(), 240, 86);
-        r.fillStyle = '#fff'; r.fillText(DRIFT ? (TOUCH ? 'TAP A SIDE TO STEER · HOLD ◀ DRIFT / DRIFT ▶ IN THE HAIRPINS' : '◀ ▶ STEER   SPACE: HOLD TO DRIFT   ▼ BRAKE') : TILT ? 'TILT TO STEER · HOLD = GAS' : TOUCH ? 'ONE THUMB STEERS · BOTH = GAS' : '◀ ▶ STEER   ▲ GAS   ▼ BRAKE', 240, 106);
+        r.fillStyle = '#fff'; r.fillText(DRIFT ? (TOUCH ? 'TAP A SIDE TO STEER · HOLD ◀ DRIFT / DRIFT ▶ IN THE HAIRPINS' : (DDTShell.mode === 'pad' ? 'STICK STEER   HOLD RB: DRIFT   RT GAS' : '◀ ▶ STEER   SPACE: HOLD TO DRIFT')) : TILT ? 'TILT TO STEER · HOLD = GAS' : TOUCH ? 'ONE THUMB STEERS · BOTH = GAS' : (DDTShell.mode === 'pad' ? 'STICK STEER   RT GAS   LT BRAKE' : '◀ ▶ STEER   ▲ GAS   ▼ BRAKE'), 240, 106);
         if (RIVAL) { r.fillStyle = '#e9665a'; r.fillText(DRIFT ? 'THE SUMMIT · 6,288 FT · 7.6 MILES DOWN' : 'RACE THE CLOG KINGS!', 240, 96); }
         r.fillStyle = '#9fb3d9'; r.fillText(`${DRIVER === 'matt' ? 'MATT' : 'ROD'} DRIVES · TOP ${opts.endless || RACE ? 50 : DRIVER === 'matt' ? 60 : 40} MPH`, 240, 124); r.fillText('WATCH FOR BLINKERS + MOOSE', 240, 138);
         r.fillStyle = '#f7c418'; r.font = '12px "Press Start 2P", monospace'; r.fillText(t < 1.2 ? 'READY' : 'GO!', 240, 154); r.textAlign = 'left';

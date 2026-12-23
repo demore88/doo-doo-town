@@ -27,7 +27,7 @@ const DDTMusic = (() => {
   const rSave = () => { if (rIdx < 0) return; try { sessionStorage.setItem('ddt_radio', JSON.stringify({ i: rIdx, t: radio.currentTime || 0, at: Date.now(), off: !rOn || radio.paused })); } catch (e) {} };
   function nowPlaying(name) {
     if (!document.body) return; let el = document.getElementById('ddt-np');
-    if (!el) { el = document.createElement('div'); el.id = 'ddt-np'; el.style.cssText = 'position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:9000;font:9px "Press Start 2P",monospace;color:#f7c418;background:#10151fdd;border:2px solid #f7c418;padding:6px 10px;pointer-events:none;transition:opacity .6s'; document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'ddt-np'; el.style.cssText = 'position:fixed;right:10px;top:8px;z-index:9000;font:9px "Press Start 2P",monospace;color:#f7c418;background:#10151fdd;border:2px solid #f7c418;padding:6px 10px;pointer-events:none;transition:opacity .6s'; document.body.appendChild(el); }
     el.textContent = '♪ ' + name; el.style.opacity = 1; clearTimeout(nowPlaying.t); nowPlaying.t = setTimeout(() => { el.style.opacity = 0; }, 3200);
   }
   function rLoad(i, t) { rIdx = ((i % TRACKS.length) + TRACKS.length) % TRACKS.length; radio.src = BASE + TRACKS[rIdx].file; try { radio.currentTime = t || 0; } catch (e) {} if (t != null && t < 1) nowPlaying(TRACKS[rIdx].name); }

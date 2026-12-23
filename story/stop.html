@@ -17,11 +17,13 @@
 </head>
 <body>
 <div id="wrap"><canvas id="c" width="1440" height="810"></canvas></div>
-<script src="../js/state.js?v=1795151329"></script>
-<script src="../js/calls.js?v=1795151329"></script>
-<script src="../js/placeholders.js?v=1795151329"></script>
-<script src="../js/music.js?v=1795151329"></script>
-<script src="../js/sfx.js?v=1795151329"></script>
+<script src="../js/state.js?v=1798067000"></script>
+<script src="../js/shell.js?v=1798067000"></script>
+<script src="../js/road.js?v=1798067000"></script>
+<script src="../js/calls.js?v=1798067000"></script>
+<script src="../js/placeholders.js?v=1798067000"></script>
+<script src="../js/music.js?v=1798067000"></script>
+<script src="../js/sfx.js?v=1798067000"></script>
 <script>
 DDT.root = '../';
 DDTMusic.play('van');   // you pull in with the van radio on; it goes off when the door shuts
@@ -38,6 +40,7 @@ const FONT = n => `${n < 6 ? n + 1 : n}px "Press Start 2P", monospace`;   // not
 const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 const E = (x, y, rx, ry, c, rot = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fill(); };
 function T(s, x, y, c = '#fff', n = 8, al = 'left', sh = true) {
+  s = DDTShell.say(s);
   g.font = FONT(n); g.textAlign = al; g.textBaseline = 'middle';
   if (sh) { g.fillStyle = '#000'; g.fillText(s, x + 1, y + 1); }
   g.fillStyle = c; g.fillText(s, x, y);
@@ -62,6 +65,7 @@ let AC = null;
 function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
 function tone(f, d, type = 'square', vol = 0.05, at = 0, f2 = null) {
   const a = ac(); if (!a) return;
+  vol *= DDTShell.sfx(); if (vol < 0.0002) return;
   const o = a.createOscillator(), v = a.createGain(), t = a.currentTime + at;
   o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
   v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
@@ -115,7 +119,7 @@ function cancellable(exec) {
   return new Promise((res, rej) => { const h = { rej }; pend.add(h); exec(v => { if (pend.has(h)) { pend.delete(h); res(v); } }); });
 }
 function cancelAll() { pend.forEach(h => h.rej('skip')); pend.clear(); tweens = []; dialog = null; game = null; }
-const wait = ms => cancellable(res => setTimeout(res, ms));
+const wait = ms => cancellable(res => setTimeout(function f() { window.DDT_PAUSED ? setTimeout(f, 120) : res(); }, ms));   // the pause menu holds the scene, too
 const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 function tween(o, k, to, ms, fn = ease) { return cancellable(res => tweens.push({ o, k, from: o[k], to, ms, t: 0, fn, res })); }
 function say(name, port, text, opts) { return cancellable(res => { dialog = { name, port, text, shown: 0, opts, sel: 0, res }; }); }
@@ -321,7 +325,7 @@ function dialogInput() {
 // ---------- top buttons ----------
 const BTN = { menu: [6, 4, 70, 14], skip: [W - 96, 4, 90, 14] };
 function drawButtons() {
-  for (const [k, [x, y, w, h]] of Object.entries(BTN)) { if (k === 'skip' && !DDT.DEV) continue; R(x, y, w, h, '#10151fcc'); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); T(k === 'menu' ? '< MENU' : 'SKIP >>', x + w / 2, y + 7.5, '#fff', 6, 'center', false); }
+  for (const [k, [x, y, w, h]] of Object.entries(BTN)) { if (k === 'skip' && !DDT.DEV) continue; R(x, y, w, h, '#10151fcc'); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); T(k === 'menu' ? 'II PAUSE' : 'SKIP >>', x + w / 2, y + 7.5, '#fff', 6, 'center', false); }
   if (DDT.DEV) T('DEV · ' + (cur + 1) + '/' + ORDER.length + ' ' + NAMES[ORDER[cur]], W / 2, 11, '#6f7fa8', 5, 'center', false);
 }
 
@@ -340,11 +344,13 @@ function van(x, y) { if (IMG.van) { const N = Math.max(1, Math.round(IMG.van.wid
 const STOP = [...STOPS.breakfast, ...STOPS.lunch].find(s => s.id === DDT.param('id')) || STOPS.breakfast[1];
 const IS_LUNCH = STOPS.lunch.includes(STOP);
 const STOP_READY = Promise.all([
-  STOP.out ? load(`../assets/${STOP.out}.png`).then(i => IMG.stopOut = i) : 0,
-  STOP.inside ? load(`../assets/${STOP.inside}.png`).then(i => IMG.stopIn = i) : 0,
+  STOP.out ? load(`../assets/hd/${STOP.out}.webp`).then(i => IMG.stopOut = i) : 0,
+  STOP.inside ? load(`../assets/hd/${STOP.inside}.webp`).then(i => IMG.stopIn = i) : 0,
   STOP.port ? load(`../assets/${STOP.port}.png`).then(i => IMG.stopPort = i) : 0]);
-const DOOR = STOP.door || 236;
-const outside = () => IMG.stopOut ? g.drawImage(IMG.stopOut, 0, 0) : storefront(STOP);
+const DOOR = STOP.door || STOP_DOOR[STOP.id] || 236;
+if (!STOP.out) { artImg('ext:stop_' + STOP.id); artImg('in_' + STOP.id); artImg('ct_' + STOP.id); }
+const passing = () => { const sea = seaKey(); DDTRoad.front(g, 'road', [{ y: 291, d: 1, s: 1.14, v: 190, gap: 6 }], { sea, quiet: true }); };
+const outside = () => IMG.stopOut ? BGD(IMG.stopOut) : storefront(STOP);
 const SCENES = {};
 SCENES.arrive = async () => {
   await STOP_READY; if (IMG.stopPort) IMG.cust = IMG.cust_happy = IMG.stopPort;
@@ -355,6 +361,7 @@ SCENES.arrive = async () => {
     if (st.crew && st.rBehind) rod(st.rx, 254, 8, 1.4, st.ra);
     van(st.vanX, 264);
     if (st.crew) { if (!st.mBehind) matt(st.mx, 260, 6, 1.4, st.ma); if (!st.rBehind) rod(st.rx, 260, 6, 1.4, st.ra); }
+    passing();
   };
   await fadeIn(400);
   const s = DDT.get();
@@ -403,8 +410,8 @@ function menuLine(m) {
 }
 SCENES.order = async () => {
   await STOP_READY; if (IMG.stopPort) IMG.cust = IMG.cust_happy = IMG.stopPort;
-  if (IMG.stopIn) view = () => { g.drawImage(IMG.stopIn, 0, 0); rod(96, 304, 7, 4); matt(396, 304, 7, 4); };
-  else { view = () => { counterRoom(STOP); customer(400, 140, STOP.name.length * 31, 2); matt(300, 330, 7, 4); rod(200, 330, 7, 4); }; st.dialogTop = true; }
+  if (IMG.stopIn) view = () => { BGD(IMG.stopIn); rod(96, 304, 7, 4); matt(396, 304, 7, 4); };
+  else { view = () => { counterRoom(STOP); customer(306, 192, STOP.name.length * 31, 2.2); counterFront(STOP); rod(110, 330, 7, 3.6); matt(196, 330, 7, 3.6); }; st.dialogTop = true; }
   window.ESP = IS_LUNCH ? null : DDTSfx.loop('espresso_loop');
   await fadeIn(300);
   const c = await say(STOP.who, 'cust', STOP.greet || (IS_LUNCH ? 'Lunch, boys? What are we having?' : 'Morning! What can I get you?'), STOP.menu.map(menuLine));
@@ -427,6 +434,7 @@ SCENES.leave = async () => {
     if (st.rBehind && st.ra) rod(st.rx, 254, 6, 1.4);
     van(st.vanX, 264);
     if (!st.mBehind) matt(st.mx, 260, 8, 1.4); if (!st.rBehind && st.ra) rod(st.rx, 260, 8, 1.4);
+    passing();
   };
   await fadeIn(300);
   await Promise.all([tween(st, 'rx', 70, 1500, k => k), tween(st, 'mx', 196, 1100, k => k)]);
@@ -441,13 +449,14 @@ SCENES.leave = async () => {
 let last = performance.now(), started = false;
 function frame(now) {
   g.setTransform(SCALE, 0, 0, SCALE, 0, 0); g.imageSmoothingEnabled = false;
+  if (window.DDT_PAUSED) { last = now; ptr.clicked = false; for (const k in hit) delete hit[k]; requestAnimationFrame(frame); return; }
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   for (const tw of tweens.slice()) {
     tw.t += dt * 1000; const p = Math.min(1, tw.t / tw.ms); tw.o[tw.k] = tw.from + (tw.to - tw.from) * tw.fn(p);
     if (p >= 1) { tweens.splice(tweens.indexOf(tw), 1); tw.res(); }
   }
   // buttons first
-  if (started && ptr.clicked && inBox(...BTN.menu)) { DDT.nav(DDT.root + (DDT.inCampaign() ? 'play.html' : 'index.html')); return; }
+  if (started && ptr.clicked && inBox(...BTN.menu)) { ptr.clicked = false; DDTShell.pause(); }
   if (started && DDT.DEV && ptr.clicked && inBox(...BTN.skip)) { ptr.clicked = false; runFrom(cur + 1); }
   if (!started) {
     R(0, 0, W, H, '#05070c'); stars();

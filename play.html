@@ -17,12 +17,14 @@
 </head>
 <body>
 <div id="wrap"><canvas id="c" width="1440" height="810"></canvas></div>
-<script src="js/state.js?v=1795151329"></script>
-<script src="js/calls.js?v=1795151329"></script>
-<script src="js/banter.js?v=1795151329"></script>
-<script src="js/placeholders.js?v=1795151329"></script>
-<script src="js/music.js?v=1795151329"></script>
-<script src="js/sfx.js?v=1795151329"></script>
+<script src="js/state.js?v=1798067000"></script>
+<script src="js/shell.js?v=1798067000"></script>
+<script src="js/road.js?v=1798067000"></script>
+<script src="js/calls.js?v=1798067000"></script>
+<script src="js/banter.js?v=1798067000"></script>
+<script src="js/placeholders.js?v=1798067000"></script>
+<script src="js/music.js?v=1798067000"></script>
+<script src="js/sfx.js?v=1798067000"></script>
 <script>
 DDT.root = '';
 DDTMusic.play('van');   // you pull in with the van radio on; it goes off when the door shuts
@@ -39,6 +41,7 @@ const FONT = n => `${n < 6 ? n + 1 : n}px "Press Start 2P", monospace`;   // not
 const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 const E = (x, y, rx, ry, c, rot = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fill(); };
 function T(s, x, y, c = '#fff', n = 8, al = 'left', sh = true) {
+  s = DDTShell.say(s);
   g.font = FONT(n); g.textAlign = al; g.textBaseline = 'middle';
   if (sh) { g.fillStyle = '#000'; g.fillText(s, x + 1, y + 1); }
   g.fillStyle = c; g.fillText(s, x, y);
@@ -63,6 +66,7 @@ let AC = null;
 function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
 function tone(f, d, type = 'square', vol = 0.05, at = 0, f2 = null) {
   const a = ac(); if (!a) return;
+  vol *= DDTShell.sfx(); if (vol < 0.0002) return;
   const o = a.createOscillator(), v = a.createGain(), t = a.currentTime + at;
   o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
   v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
@@ -116,7 +120,7 @@ function cancellable(exec) {
   return new Promise((res, rej) => { const h = { rej }; pend.add(h); exec(v => { if (pend.has(h)) { pend.delete(h); res(v); } }); });
 }
 function cancelAll() { pend.forEach(h => h.rej('skip')); pend.clear(); tweens = []; dialog = null; game = null; }
-const wait = ms => cancellable(res => setTimeout(res, ms));
+const wait = ms => cancellable(res => setTimeout(function f() { window.DDT_PAUSED ? setTimeout(f, 120) : res(); }, ms));   // the pause menu holds the scene, too
 const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 function tween(o, k, to, ms, fn = ease) { return cancellable(res => tweens.push({ o, k, from: o[k], to, ms, t: 0, fn, res })); }
 function say(name, port, text, opts) { return cancellable(res => { dialog = { name, port, text, shown: 0, opts, sel: 0, res }; }); }
@@ -322,7 +326,7 @@ function dialogInput() {
 // ---------- top buttons ----------
 const BTN = { menu: [6, 4, 70, 14], skip: [W - 96, 4, 90, 14] };
 function drawButtons() {
-  for (const [k, [x, y, w, h]] of Object.entries(BTN)) { if (k === 'skip' && !DDT.DEV) continue; R(x, y, w, h, '#10151fcc'); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); T(k === 'menu' ? '< MENU' : 'SKIP >>', x + w / 2, y + 7.5, '#fff', 6, 'center', false); }
+  for (const [k, [x, y, w, h]] of Object.entries(BTN)) { if (k === 'skip' && !DDT.DEV) continue; R(x, y, w, h, '#10151fcc'); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); T(k === 'menu' ? 'II PAUSE' : 'SKIP >>', x + w / 2, y + 7.5, '#fff', 6, 'center', false); }
   if (DDT.DEV) T('DEV · ' + (cur + 1) + '/' + ORDER.length + ' ' + NAMES[ORDER[cur]], W / 2, 11, '#6f7fa8', 5, 'center', false);
 }
 
@@ -830,9 +834,12 @@ const BoardUI = {
     this.msgT = Math.max(0, this.msgT - dt);
     const rows = this.rows(), n = rows.length;
     // keyboard: ▲▼ through the messages, ◀▶ to the side buttons, Enter to pick
-    if (pressed('ArrowDown')) this.cur = typeof this.cur === 'number' ? Math.min(n - 1, this.cur + 1) : 0;
-    if (pressed('ArrowUp')) this.cur = typeof this.cur === 'number' ? Math.max(0, this.cur - 1) : 0;
-    if (pressed('ArrowLeft')) this.cur = 'lead'; if (pressed('ArrowRight')) this.cur = this.cur === 'drive' ? 'shop' : this.cur === 'shop' ? 'eat' : 'drive';
+    { const SD = ['lead', 'drive', 'shop', 'hand', 'eat', 'stats'], k = SD.indexOf(this.cur), at = i => this.side(i), left = i => at(i)[0] < 200;
+      const near = (y, wantL) => { let b = -1, bd = 1e9; SD.forEach((_, i) => { if (left(i) !== wantL) return; const d = Math.abs(at(i)[1] + at(i)[3] / 2 - y); if (d < bd) { bd = d; b = i; } }); return b < 0 ? this.cur : SD[b]; };
+      if (k < 0) { if (pressed('ArrowDown')) this.cur = Math.min(n - 1, (+this.cur || 0) + 1); if (pressed('ArrowUp')) this.cur = Math.max(0, (+this.cur || 0) - 1);
+        const y = VM_TOP + this.cur * VM_ROW - this.scroll + VM_ROW / 2; if (pressed('ArrowLeft')) { this.last = this.cur; this.cur = near(y, true); } else if (pressed('ArrowRight')) { this.last = this.cur; this.cur = near(y, false); } }
+      else { const col = SD.map((_, i) => i).filter(i => left(i) === left(k)).sort((a, b) => at(a)[1] - at(b)[1]), j = col.indexOf(k); if (pressed('ArrowDown')) this.cur = SD[col[(j + 1) % col.length]]; if (pressed('ArrowUp')) this.cur = SD[col[(j + col.length - 1) % col.length]];
+        if (pressed(left(k) ? 'ArrowRight' : 'ArrowLeft') && n) this.cur = Math.min(n - 1, this.last || 0); } }
     if (typeof this.cur === 'number' && (pressed('ArrowDown') || pressed('ArrowUp'))) { const y = this.cur * VM_ROW; if (y < this.scroll) this.scroll = y; if (y + VM_ROW > this.scroll + VM_VIEW) this.scroll = y + VM_ROW - VM_VIEW; }
     if (confirmHit()) return this.choose(this.cur);
     // touch: drag to scroll (with a little fling), lift without dragging to tap
@@ -1169,9 +1176,10 @@ async function rodCleanouts() {
 
 async function bigfoot() {
   Object.assign(st, { bf: -40 });
-  view = () => { sky(season(DDT.get().month)); R(0, 196, W, 74, '#3a3a3a'); const x = st.bf;
-    R(x - 8, 150, 16, 46, '#4a3020'); E(x, 146, 9, 10, '#4a3020'); R(x - 12, 156 + Math.sin(performance.now() / 120) * 3, 5, 24, '#4a3020'); R(x + 8, 156 - Math.sin(performance.now() / 120) * 3, 5, 24, '#4a3020');
-    van(260, 236); hud(); };
+  artImg('bigfoot'); artImg('bg_yard2');
+  view = () => { interior('yard', 1, DDT.get().month, 'bg_yard2'); const im = artImg('bigfoot'), x = st.bf, t = performance.now() / 1000;
+    if (im) { const f = Math.floor(t * 7) % 6, fw = im.width / 6; g.save(); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, 205, 22, 4, 0, 0, 7); g.fill(); g.imageSmoothingEnabled = true; g.drawImage(im, f * fw, 0, fw, im.height, x - 36, 108, 72, 96); g.restore(); }
+    DDTRoad.strip(g, 222, seaKey()); van(260, 262); hud(); };
   await fadeIn(200);
   await tween(st, 'bf', 200, 2400, k => k);
   await say('MATT', 'matt_shocked', 'ROD. ROD. LOOK. IS THAT—');
@@ -1351,13 +1359,14 @@ async function secretDrift() {
 let last = performance.now(), started = false;
 function frame(now) {
   g.setTransform(SCALE, 0, 0, SCALE, 0, 0); g.imageSmoothingEnabled = false;
+  if (window.DDT_PAUSED) { last = now; ptr.clicked = false; for (const k in hit) delete hit[k]; requestAnimationFrame(frame); return; }
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   for (const tw of tweens.slice()) {
     tw.t += dt * 1000; const p = Math.min(1, tw.t / tw.ms); tw.o[tw.k] = tw.from + (tw.to - tw.from) * tw.fn(p);
     if (p >= 1) { tweens.splice(tweens.indexOf(tw), 1); tw.res(); }
   }
   // buttons first
-  if (started && ptr.clicked && inBox(...BTN.menu)) { DDT.nav(DDT.root + (DDT.inCampaign() ? 'play.html' : 'index.html')); return; }
+  if (started && ptr.clicked && inBox(...BTN.menu)) { ptr.clicked = false; DDTShell.pause(); }
   if (started && DDT.DEV && ptr.clicked && inBox(...BTN.skip)) { ptr.clicked = false; runFrom(cur + 1); }
   if (!started) {
     R(0, 0, W, H, '#05070c'); stars();
