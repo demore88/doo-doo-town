@@ -167,10 +167,16 @@ function custPortrait(seed, mood = 'normal') {
 // ---------- art loaded on demand (portraits like ron_smug.png) ----------
 const ART = (() => { let b = ''; try { const s = document.currentScript && document.currentScript.src; if (s) b = s.replace(/js\/placeholders\.js.*$/, ''); } catch (e) {} return b + 'assets/'; })();
 const _art = {};
+const HD_YARD = { bg_yard1: 'yard1', bg_yard2: 'yard2', bg_yard3: 'yard3' };
+const HD_ROOM = new Set(['bg_basement1', 'bg_basement2', 'bg_basement3', 'bg_basement4', 'bg_basement5', 'bg_bathroom1', 'bg_bathroom2', 'bg_bathroom3', 'bg_bathroom4', 'bg_bathroom5', 'bg_commkitchen', 'bg_kitchen1', 'bg_kitchen2', 'bg_kitchen3', 'bg_coreshot_in', 'bg_coreshot_out', 'bg_dookies_in', 'bg_dookies_out']);
+const seaKey = () => DDTRoad.sea(typeof MONTH !== 'undefined' ? MONTH : (DDT.get() || {}).month || 0);
 function artImg(name) {
   if (name in _art) return _art[name];
-  _art[name] = null; const i = new Image(); i.onload = () => (_art[name] = i); i.src = ART + name + '.png'; return null;
+  _art[name] = null; const i = new Image(); i.onload = () => (_art[name] = i);
+  i.src = ART + (HD_YARD[name] ? `ext/${HD_YARD[name]}_${seaKey()}.webp` : HD_ROOM.has(name) ? `hd/${name}.webp` : name.startsWith('ext:') ? `ext/${name.slice(4)}_${seaKey()}.webp` : name === 'bigfoot' || name.startsWith('in_') || name.startsWith('ct_') ? `ext/${name}.webp` : name + '.png'); return null;
 }
+// the big paintings are 1280x720: always drawn smooth, to fill the picture
+function BGD(im) { g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, H); g.restore(); }
 ['ron_smug', 'ron_happy', 'ron_cover'].forEach(artImg);
 /* each homeowner's art loads the first time they're needed */
 
@@ -258,32 +264,17 @@ function building(kind, seed, sea) {
   R(x0 + 26, 130, 26, 30, '#3a5a7a'); R(x0 + w - 52, 130, 26, 30, '#3a5a7a'); R(x0 + w / 2 - 13, 148, 26, 58, '#6a2e2e'); R(x0 + w / 2 + 7, 176, 3, 3, '#d6b24a');
   if (farm) { R(370, 120, 80, 86, '#a8382e'); g.fillStyle = '#5a2a22'; g.beginPath(); g.moveTo(364, 122); g.lineTo(410, 92); g.lineTo(456, 122); g.fill(); R(396, 160, 28, 46, '#fff'); for (let x = 20; x < 140; x += 18) R(x, 186, 2, 16, '#8a6a4a'); R(20, 190, 120, 2, '#8a6a4a'); }
 }
-// ---------- real house art: 5 shapes, siding recolored per customer, small details on top ----------
-// business + camp fronts (real art); door = where the customer stands
-const EXT_ART = {
-  business: [{ n: 'bg_diner', door: [322, 196] }, { n: 'bg_shop', door: [243, 226] }],
-  camp: [{ n: 'bg_camp2', door: [349, 212] }, { n: 'bg_camp3', door: [205, 196] }],
+// ---------- job sites: Matt's paintings, one for each season (assets/ext) ----------
+// door = where the customer stands. smoke = chimney. sign = a blank sign to letter in.
+const HOUSES = [{ n: 1, door: [310, 196], smoke: [385, 60] }, { n: 2, door: [288, 202], smoke: [320, 42] }, { n: 3, door: [315, 182], smoke: [220, 82] }, { n: 4, door: [315, 191], smoke: [308, 14] }, { n: 5, door: [356, 204], smoke: [305, 22] }];
+const SITES = {
+  camp: [{ n: 'camp2', door: [349, 212], smoke: [450, 60] }, { n: 'camp3', door: [205, 196], smoke: [87, 18] }],
+  business: [{ n: 'diner', door: [322, 196], sign: [355, 61, 88] }, { n: 'shop', door: [243, 214], sign: [242, 127, 112] }],
+  farm: [{ n: 'farm', door: [247, 202], smoke: [271, 98] }], hotel: [{ n: 'hotel', door: [292, 202], smoke: [340, 62] }],
+  trailer: [{ n: 'trailer', door: [279, 204] }], campground: [{ n: 'campground', door: [367, 202], fire: [124, 218] }],
 };
-for (const k in EXT_ART) EXT_ART[k].forEach(a => artImg(a.n));
-const HOUSES = [{ n: 1, door: [310, 196] }, { n: 2, door: [288, 202] }, { n: 3, door: [315, 182] }, { n: 4, door: [315, 191] }, { n: 5, door: [356, 204] }];
-const SIDING = [null, '#f2e6c8', '#e8c35a', '#a8322c', '#8fa37a', '#6f8fb0', '#9a9a96', '#7a5a3e', '#5f8f8a'];   // null = leave it white
+const SIGNS = { 'cigarette-butts': 'THE LAST CALL', 'overflow-kitchen': 'MAIN ST. GRILL', 'auto-shop': "JR'S AUTO", 'claw-keys': 'GRANITE GYM' };
 let EXT_DOOR = { x: 260, y: 210 };   // where the customer stands, set by exterior()
-const _houseC = {};
-HOUSES.forEach(h => { artImg('bg_house' + h.n); artImg('bg_house' + h.n + '_siding'); });
-function houseArt(seed) {
-  const h = HOUSES[seed % HOUSES.length], base = artImg('bg_house' + h.n), sid = artImg('bg_house' + h.n + '_siding');
-  if (!base) return null;
-  const ci = 0, key = h.n + '_' + ci;   // siding recolor is OFF: the masks bled into clouds and window trim. The houses keep their painted colors.
-  if (_houseC[key]) return { img: _houseC[key], h };
-  if (ci && !sid) return { img: base, h };
-  const c = document.createElement('canvas'); c.width = 480; c.height = 270; const k = c.getContext('2d'); k.drawImage(base, 0, 0);
-  if (ci) {   // multiply the siding's shading by the paint color, then clip it back to the siding
-    const t = document.createElement('canvas'); t.width = 480; t.height = 270; const tk = t.getContext('2d');
-    tk.drawImage(sid, 0, 0); tk.globalCompositeOperation = 'multiply'; tk.fillStyle = SIDING[ci]; tk.fillRect(0, 0, 480, 270);
-    tk.globalCompositeOperation = 'destination-in'; tk.drawImage(sid, 0, 0); k.drawImage(t, 0, 0);
-  }
-  return { img: (_houseC[key] = c), h };
-}
 function houseDetails(seed, month, h) {
   const r = srand(seed + 77), [dx, dy] = h.door;
   // mailbox with the house number, out by the road
@@ -294,19 +285,20 @@ function houseDetails(seed, month, h) {
   if (r() < 0.4) { const wx = h.n === 3 ? 140 : dx - 90; for (let j = 0; j < 3; j++) for (let i = 0; i < 6 - j; i++) E(wx + i * 5 + j * 2.5, dy + 6 - j * 4, 2.6, 2.6, i % 2 ? '#8a5a2e' : '#a8743e'); }   // woodpile
   if (month === 11) { E(dx, dy - 22, 5, 5, '#2e6b34'); E(dx, dy - 22, 2, 2, '#1e4a24'); R(dx - 1, dy - 17, 3, 2, '#c0392b'); }   // wreath in December
 }
-function seasonOver(month) {   // until the winter/fall versions exist, dress the summer art for the season
-  const P = DDT.seasonPal(month);
-  if (P.snow) { g.fillStyle = 'rgba(150,175,205,.28)'; g.fillRect(0, 0, W, H); g.fillStyle = '#eef3f8'; g.fillRect(0, 203, W, 67); for (let x = 0; x < W; x += 6) R(x, 199 + (x * 13 % 5), 6, 5, '#eef3f8');   // solid snow: you can't see the lawn through it
-    for (let i = 0; i < 26; i++) { const x = (i * 83) % W, y = 210 + (i * 37) % 54; R(x, y, 14 + (i * 7) % 16, 2, '#dfe7ef'); R(x + 3, y - 1, 8, 1, '#fff'); } }   // drifts and shadows
-  else if (P.name === 'mud' || P.name === 'stick season') { g.fillStyle = 'rgba(110,90,60,.30)'; g.fillRect(0, 195, W, 75); g.fillStyle = 'rgba(120,110,100,.18)'; g.fillRect(0, 0, W, 195); }
-}
+const siteFor = (kind, seed) => { if (kind === 'house' || !SITES[kind]) { const h = HOUSES[seed % HOUSES.length]; return { ...h, art: 'house' + h.n, house: h }; } const a = SITES[kind][seed % SITES[kind].length]; return { ...a, art: a.n }; };
+const ROAD_Y = 243;
 function exterior(kind, seed, month) {
-  if (kind === 'house') { const a = houseArt(seed); if (a) { g.drawImage(a.img, 0, 0); seasonOver(month); houseDetails(seed, month, a.h); EXT_DOOR = { x: a.h.door[0], y: a.h.door[1] + 10 };
-    if (DDT.seasonPal(month).snow) { const t = performance.now() / 1000; for (let i = 0; i < 50; i++) R((i * 97 + Math.sin(t + i) * 8) % W, (i * 53 + t * (8 + i % 9)) % H, 1, 1, '#fff'); } return; } }
-  if (EXT_ART[kind]) { const a = EXT_ART[kind][seed % EXT_ART[kind].length], img = artImg(a.n);
-    if (img) { g.drawImage(img, 0, 0); seasonOver(month); EXT_DOOR = { x: a.door[0], y: a.door[1] + 10 }; return; } }
-  EXT_DOOR = { x: 260, y: 210 };
-  const sea = season(month); sky(sea); building(kind, seed, sea); if (sea === 'winter') { const t = performance.now() / 1000; for (let i = 0; i < 50; i++) R((i * 97 + Math.sin(t + i) * 8) % W, (i * 53 + t * (8 + i % 9)) % H, 1, 1, '#fff'); } placeholderTag(); }
+  const S = siteFor(kind, seed), im = artImg('ext:' + S.art), sea = DDTRoad.sea(month); EXT_DOOR = { x: S.door[0], y: S.door[1] + 10 };
+  if (im) BGD(im); else { R(0, 0, W, H, sea === 'winter' ? '#a9bccd' : '#c99a5a'); return; }
+  if (S.smoke) DDTRoad.smoke(g, S.smoke[0], S.smoke[1], 0.9, sea);
+  if (S.fire && sea !== 'winter') { DDTRoad.smoke(g, S.fire[0], S.fire[1] - 18, 0.7, sea); const t = performance.now() / 1000; for (const [c, r] of [['#e0561c', 1], ['#f7a02c', .68], ['#ffe07a', .38]]) { const w = 8 * r, h = (20 + Math.sin(t * 11 + r * 4) * 4) * r; g.fillStyle = c; g.beginPath(); g.moveTo(S.fire[0] - w, S.fire[1]); g.quadraticCurveTo(S.fire[0] - w, S.fire[1] - h * .5, S.fire[0] + Math.sin(t * 9) * 2, S.fire[1] - h); g.quadraticCurveTo(S.fire[0] + w, S.fire[1] - h * .5, S.fire[0] + w, S.fire[1]); g.fill(); } }
+  if (S.sign && typeof JOB !== 'undefined' && SIGNS[JOB.id]) { let n = 8; const tx = SIGNS[JOB.id]; g.font = FONT(n); while (n > 5 && g.measureText(tx).width > S.sign[2]) g.font = FONT(--n); T(tx, S.sign[0], S.sign[1], '#5a2a1c', n, 'center', false); }
+  if (S.house) houseDetails(seed, month, S.house);
+  DDTRoad.sky(g, 'ext', sea); DDTRoad.back(g, 'ext', 222);
+  DDTRoad.strip(g, ROAD_Y, sea);
+}
+// cars going by, in front of the crew. Call it last.
+function traffic(opt) { const sea = DDTRoad.sea(typeof MONTH !== 'undefined' ? MONTH : (DDT.get() || {}).month || 0); DDTRoad.front(g, 'road', [{ y: 259, d: -1, s: 0.86, v: 150, gap: 6 }, { y: 269, d: 1, s: 0.98, v: 185, gap: 8 }], { sea, night: typeof JOB !== 'undefined' && !!JOB.night, ...(opt || {}) }); }
 
 // ---------- interiors ----------
 // real room art: one of several versions per room type, picked by the customer (or forced with JOB.roomArt)
@@ -327,7 +319,9 @@ function roomArtFor(job) {
   return null;
 }
 function interior(kind, seed, month, art) {
-  if (ROOM_ART[kind]) { const L = ROOM_ART[kind], img = artImg(art || L[seed % L.length]); if (img) { g.drawImage(img, 0, 0); return; } }
+  if (ROOM_ART[kind]) { const L = ROOM_ART[kind], img = artImg(art || L[seed % L.length]); if (img) { BGD(img); if (kind === 'yard') { const sea = DDTRoad.sea(month); DDTRoad.sky(g, 'yard', sea, 0.8); DDTRoad.back(g, 'yard', 176); } return; } R(0, 0, W, H, '#1a1a20'); return; }
+  if (kind === 'crawl') {   /* outside the trailer, by the panel that's been kicked in */
+    const im = artImg('ext:trailer'); if (!im) { R(0, 0, W, H, '#1a1a20'); return; } g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 560, 250, 680, 382, 0, 0, W, H); g.restore(); DDTRoad.sky(g, 'yard', DDTRoad.sea(month), 0.8); return; }
   const r = srand(seed + 3);
   if (kind === 'yard') { sky(season(month)); R(300, 186, 34, 12, '#7a7f86'); E(317, 190, 14, 5, '#8a8f97'); T('LID?', 317, 176, '#f7c418', 5, 'center'); placeholderTag(); return; }
   if (kind === 'crawl') { R(0, 0, W, H, '#1a1612'); R(0, 0, W, 60, '#2a2420'); for (let x = 0; x < W; x += 30) R(x, 0, 6, 60, '#3a3028'); R(0, 150, W, 120, '#3a2a1e'); R(260, 70, 160, 8, '#555'); R(270, 78, 8, 30, '#555'); E(274, 112, 6, 3, '#4a3218'); T('DETACHED', 300, 96, '#e9665a', 5, 'center'); placeholderTag(); return; }
@@ -347,14 +341,11 @@ function interior(kind, seed, month, art) {
   }
   placeholderTag();
 }
-// storefront for food stops
+// ---------- food stops ----------
+const STOP_DOOR = { wmc: 241, underground: 241, granite: 239, havelis: 239, rosies: 321, casamigos: 159, backwoods: 247 };
 function storefront(stop) {
-  sky('summer'); R(110, 90, 260, 116, stop.color || '#5a5a62'); R(100, 84, 280, 10, '#2a2a2a');
-  R(140, 132, 70, 56, '#3a5a7a'); R(270, 132, 70, 56, '#3a5a7a'); R(224, 140, 32, 66, '#3a2a1a');
-  R(130, 100, 220, 24, '#10151f'); T(stop.name, 240, 112, stop.sign || '#fff', stop.name.length > 14 ? 6 : 8, 'center');
-  placeholderTag();
+  const im = artImg('ext:stop_' + stop.id), sea = seaKey(); if (!im) { R(0, 0, W, H, sea === 'winter' ? '#a9bccd' : '#c99a5a'); return; }
+  BGD(im); if (stop.id === 'backwoods') DDTRoad.smoke(g, 345, 153, 1.3, sea); DDTRoad.sky(g, 'ext', sea);
 }
-function counterRoom(stop) {
-  R(0, 0, W, H, '#2a2620'); R(0, 0, W, 160, stop.color || '#5a5a62'); R(60, 30, 360, 60, '#10151f'); T(stop.name, 240, 48, stop.sign || '#fff', 8, 'center');
-  T('MENU', 240, 70, '#9fb3d9', 6, 'center'); R(0, 140, W, 60, '#6b4a2a'); R(0, 136, W, 6, '#8a6a4a'); R(380, 112, 40, 24, '#c9ced6'); placeholderTag();
-}
+function counterRoom(stop) { const im = artImg('in_' + stop.id); if (im) BGD(im); else R(0, 0, W, H, '#241c18'); }
+function counterFront(stop) { const im = artImg('ct_' + stop.id); if (im) BGD(im); const t = performance.now() / 1000; if (im && (stop.id === 'wmc' || stop.id === 'granite')) DDTRoad.smoke(g, stop.id === 'wmc' ? 196 : 66, 136, 0.35, 'winter'); }

@@ -26,6 +26,7 @@
   .btn:hover,.btn:focus-visible,.pill:hover,.card:hover,.card:focus-visible{background:#2c6cd6;outline:none}
   .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15em,1fr));gap:.8em;padding:0 4% 6%}
   .card{font:inherit;text-align:left;display:flex;flex-direction:column;justify-content:flex-start;background:#151c2b;color:#fff;border:3px solid #3a4a6a;padding:.8em;cursor:pointer;box-shadow:3px 3px 0 #000}
+  .card.rush{grid-column:1/-1;flex-direction:row;align-items:center;gap:1.2em;border-color:#e9665a;background:linear-gradient(90deg,#2a1218,#151c2b)} .card.rush img{width:min(46%,25em);border:2px solid #0b0e15} .card.rush b{font-size:1.5em;color:#ff8d7a} .card.rush i{display:block;margin-bottom:.6em}
   .card b{color:#f7c418;display:block;margin-bottom:.3em}
   .card .thumb{display:block;width:100%;aspect-ratio:256/136;object-fit:cover;image-rendering:pixelated;border:2px solid #0b0e15;margin-bottom:.5em}
   .card i{font-style:normal;color:#9fb3d9;font-size:.85em;display:block}
@@ -59,11 +60,12 @@
   #introbox .side .btn{font-size:1.25em;padding:.8em 1.2em}
   .big{font-size:2.2em;text-align:center;margin:.2em 0}
   .stars{font-size:2em;text-align:center;color:#f7c418;letter-spacing:.2em}
-  #pad{position:absolute;inset:0;pointer-events:none;display:none}
+  /* thumbs live at the real edges of the phone, out in the empty bars beside the picture when there are any */
+  #pad{position:absolute;inset:0;left:calc(-1*var(--mx,0px));right:calc(-1*var(--mx,0px));pointer-events:none;display:none}
   #pad.on{display:block}
-  #pad button{pointer-events:auto;position:absolute;font:inherit;font-size:clamp(10px,2.4cqw,22px);background:rgba(16,21,31,.35);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:10px;width:9%;aspect-ratio:1;touch-action:none}
+  #pad button{pointer-events:auto;position:absolute;font:inherit;font-size:clamp(10px,2.4cqw,22px);background:rgba(16,21,31,.35);color:#fff;border:2px solid rgba(255,255,255,.5);border-radius:10px;width:9cqw;aspect-ratio:1;touch-action:none}
   #pad button.dn{background:rgba(247,196,24,.6)}
-  #pad .A{right:3%;bottom:8%;width:15%;border-radius:50%;border-color:#f7c418;font-size:clamp(8px,1.6cqw,16px)}
+  #pad .A{right:3cqw;bottom:8%;width:15cqw;border-radius:50%;border-color:#f7c418;font-size:clamp(8px,1.6cqw,16px)}
   #pad.nodp .dp{display:none}
   /* floating thumbstick: put your thumb down anywhere in the left half and slide; it follows your thumb */
   #pad.stick .dp{display:none} #stickzone{display:none;position:absolute;left:0;bottom:0;width:48%;height:72%;pointer-events:auto;touch-action:none}
@@ -72,20 +74,20 @@
   #stickknob{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;background:rgba(247,196,24,.75);border:2px solid #fff}
   #pad.lr .dp[data-k=U],#pad.lr .dp[data-k=D],#pad.ud .dp[data-k=L],#pad.ud .dp[data-k=R]{display:none}
   /* left/right games: ◀ on the left edge, ▶ on the right edge, the action button in the middle */
-  #pad.lr .dp[data-k=L]{left:3% !important;bottom:8% !important;width:13%}#pad.lr .dp[data-k=R]{left:auto !important;right:3%;bottom:8% !important;width:13%}
+  #pad.lr .dp[data-k=L]{left:2cqw !important;bottom:8% !important;width:13cqw}#pad.lr .dp[data-k=R]{left:auto !important;right:2cqw;bottom:8% !important;width:13cqw}
   /* the action button rides your strong thumb's arc (up and in from the bottom corner) */
-  #pad .A{right:4%;bottom:12%}
-  #pad.lr .A{right:15%;left:auto;bottom:28%;width:13%}
+  #pad .A{right:2cqw;bottom:12%}
+  #pad.lr .A{right:2cqw;left:auto;bottom:38%;width:13cqw}
   /* left-handed: everything mirrors */
-  #pad .B{display:none;left:4%;bottom:52%;width:13%;border-radius:50%;border-color:#9fd1ff;font-size:clamp(8px,1.5cqw,15px)}
+  #pad .B{display:none;left:2cqw;bottom:52%;width:13cqw;border-radius:50%;border-color:#9fd1ff;font-size:clamp(8px,1.5cqw,15px)}
   #pad.crawl .A,#pad.crawl.b2 .B{display:none}
-  #pad.runner .A{right:3%;bottom:30%;width:14%} #pad.runner.b2 .B{left:auto;right:5%;bottom:5%;width:12%}   /* Cleanout Blowout: JUMP over SLIDE on the right thumb */   /* Under the Trailer: everything is tapped right on the screen (BAG and the fight buttons live in the right panel) */
-  #pad.b2 .B{display:block} #pad.lr .B{left:15%;bottom:28%}   /* the second button: the same action on the left (SPIN), or a left-thumb action (HOLD BREATH) */
-  #pad.lefty .A{right:auto;left:4%}
-  #pad.lefty.lr .A{left:15%;right:auto}
-  #pad.lefty:not(.lr) .dp[data-k=L]{left:auto !important;right:22%}#pad.lefty:not(.lr) .dp[data-k=R]{left:auto !important;right:2%}
-  #pad.lefty:not(.lr) .dp[data-k=U]{left:auto !important;right:12%}#pad.lefty:not(.lr) .dp[data-k=D]{left:auto !important;right:12%}
-  #top{position:absolute;top:.4%;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:5}
+  #pad.runner .A{right:2cqw;bottom:30%;width:14cqw} #pad.runner.b2 .B{left:auto;right:3cqw;bottom:5%;width:12cqw}   /* Cleanout Blowout: JUMP over SLIDE on the right thumb */   /* Under the Trailer: everything is tapped right on the screen (BAG and the fight buttons live in the right panel) */
+  #pad.b2 .B{display:block} #pad.lr .B{left:2cqw;bottom:38%}   /* the second button: the same action on the left (SPIN), or a left-thumb action (HOLD BREATH) */
+  #pad.lefty .A{right:auto;left:2cqw} #pad.lefty:not(.lr) .B{left:auto;right:2cqw}
+  #pad.lefty.lr .A{left:2cqw;right:auto} #pad.lefty.lr .B{left:auto;right:2cqw}
+  #pad.lefty:not(.lr) .dp[data-k=L]{left:auto !important;right:19cqw}#pad.lefty:not(.lr) .dp[data-k=R]{left:auto !important;right:1cqw}
+  #pad.lefty:not(.lr) .dp[data-k=U]{left:auto !important;right:10cqw}#pad.lefty:not(.lr) .dp[data-k=D]{left:auto !important;right:10cqw}
+  #top{display:none !important;position:absolute;top:.4%;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:5}
   #top button{font:inherit;font-size:clamp(5px,.8cqw,9px);background:#10151fcc;color:#fff;border:1px solid #9fb3d9;padding:.35em .55em;cursor:pointer}
 </style>
 </head>
@@ -94,18 +96,18 @@
 <div id="wrap"><div id="stage">
   <canvas id="c" width="1440" height="810"></canvas>
   <div id="pad">
-    <button class="dp" data-k="L" style="left:2%;bottom:18%">◀</button><button class="dp" data-k="R" style="left:22%;bottom:18%">▶</button>
-    <button class="dp" data-k="U" style="left:12%;bottom:34%">▲</button><button class="dp" data-k="D" style="left:12%;bottom:2%">▼</button>
+    <button class="dp" data-k="L" style="left:1cqw;bottom:18%">◀</button><button class="dp" data-k="R" style="left:19cqw;bottom:18%">▶</button>
+    <button class="dp" data-k="U" style="left:10cqw;bottom:34%">▲</button><button class="dp" data-k="D" style="left:10cqw;bottom:2%">▼</button>
     <div id="stickzone"><div id="stickbase"><div id="stickknob"></div></div></div>
     <button data-k="A" class="A" id="actbtn">GO</button>
     <button data-k="B" class="B" id="act2">B</button>
   </div>
-  <div id="top"><button id="quit" style="display:none">✕ QUIT</button><button id="padbtn">PAD</button><button id="snd">♪ OFF</button></div>
+  <div id="top"><button id="padbtn">PAD</button><button id="snd">♪ OFF</button></div><button id="quit" hidden></button>
 
   <div class="scr on" id="menu">
     <h1>MINI-GAME ARCADE</h1>
     <div class="sub">DOO DOO TOWN THE GAME! · EVERY JOB SKILL, ONE AT A TIME</div>
-    <div class="row"><button class="btn" id="home">&lt; MAIN MENU</button></div>
+    <div class="row"><button class="btn" id="home">&lt; MAIN MENU</button><button class="btn" id="amus">♪ MUSIC: OFF</button><button class="btn" id="aopt">OPTIONS</button><button class="btn" id="atro">TROPHIES</button></div>
     <div class="row" id="diffs"><button class="pill" data-d="0">EASY</button><button class="pill on" data-d="1">NORMAL</button><button class="pill" data-d="2">HARD</button></div>
     <div class="row" id="heroes"><button class="pill" data-h="rod">PLAY AS ROD</button><button class="pill" data-h="matt">PLAY AS MATT</button></div>
     <div class="grid" id="grid"></div>
@@ -114,10 +116,12 @@
   <div class="scr" id="result"><div class="box" id="resbox"></div></div>
 </div></div>
 <audio id="music" src="../assets/doo_doo_town.mp3" loop preload="auto"></audio>
-<script src="../js/state.js?v=1795151329"></script>
-<script src="../js/songs.js?v=1795151329"></script>
-<script src="../js/sfx.js?v=1795151329"></script>
-<script src="games.js?v=1795151329"></script>
+<script src="../js/state.js?v=1798076404"></script>
+<script src="../js/shell.js?v=1798076404"></script>
+<script src="../js/songs.js?v=1798076404"></script>
+<script src="../js/sfx.js?v=1798076404"></script>
+<script src="games.js?v=1798076404"></script>
+<script src="bosses.js?v=1798076404"></script>
 <script>
 const cv = document.getElementById('c'); g = cv.getContext('2d'); const SCALE = 3; g.setTransform(SCALE, 0, 0, SCALE, 0, 0); g.imageSmoothingEnabled = false;
 const $ = s => document.querySelector(s);
@@ -137,7 +141,6 @@ const ptr = { x: 0, y: 0, down: false, clicked: false };
 const KEYS = { arrowleft: 'L', a: 'L', arrowright: 'R', d: 'R', arrowup: 'U', w: 'U', arrowdown: 'D', s: 'D', ' ': 'A', enter: 'A', z: 'A', x: 'A', j: 'A', k: 'A', shift: 'B', q: 'B', e: 'B' };   // SPACE is the action key everywhere
 addEventListener('keydown', e => {
   const k = KEYS[e.key.toLowerCase()];
-  if (e.key === 'Escape' && phase === 'play') return quit();
   if (!k || phase !== 'play' && phase !== 'ready') return;
   e.preventDefault(); if (!e.repeat) edge[k] = 1; held[k] = 1;
 });
@@ -172,7 +175,10 @@ let padOn = coarse;
 addEventListener('touchstart', () => { if (!coarse) { coarse = true; padOn = true; showPad(); } }, { passive: true });
 $('#home').onclick = () => { DDT.nav(SOLO ? DDT.back('index.html') : EMBED ? DDT.back('play.html') : '../index.html'); };
 $('#padbtn').onclick = () => { padOn = !padOn; showPad(); };
+function padEdges() { const r = $('#stage').getBoundingClientRect(); $('#stage').style.setProperty('--mx', Math.max(0, r.left - Math.max(0, innerWidth > 0 ? (window.visualViewport ? 0 : 0) : 0)) + 'px'); }
+addEventListener('resize', padEdges); setTimeout(padEdges, 0);
 function showPad() {
+  padEdges(); try { const m = parent !== window && parent.document.getElementById('max'); if (m) m.style.visibility = padOn && (phase === 'play' || phase === 'ready' || phase === 'ending') ? 'hidden' : ''; } catch (e) {}   /* no full-screen button under your thumb mid-game (it's in OPTIONS too) */
   const G = cur != null ? GAMES[cur] : null;
   $('#pad').classList.toggle('on', padOn && (phase === 'play' || phase === 'ready') && !(G && G.pad === false));
   $('#pad').classList.toggle('lefty', ((DDT.get() || {}).hand) === 'L');
@@ -185,17 +191,21 @@ function showPad() {
 let ac = null;
 function beep(f, d, type = 'square', v = 0.05, slide = 0) {
   /* sound effects play whether or not the music is on */
-  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), gg = ac.createGain(), t = ac.currentTime;
+  try { v *= DDTShell.sfx(); if (v < 0.0002) return; ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), gg = ac.createGain(), t = ac.currentTime;
     o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.linearRampToValueAtTime(f + slide, t + d);
     gg.gain.setValueAtTime(v, t); gg.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(gg).connect(ac.destination); o.start(t); o.stop(t + d); } catch (e) {}
 }
 const music = $('#music'); music.volume = 0.35;
+$('#aopt').onclick = () => DDTShell.options(); $('#atro').onclick = () => DDTShell.trophies(); $('#amus').onclick = () => { $('#snd').onclick(); $('#amus').textContent = '♪ MUSIC: ' + (soundOn ? 'ON' : 'OFF'); };
 $('#snd').onclick = () => { soundOn = !soundOn; $('#snd').textContent = soundOn ? '♪ ON' : '♪ OFF'; if (soundOn) music.play().catch(() => {}); else music.pause(); };
 
 // ---------- menu ----------
 function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function buildGrid() {
   $('#grid').innerHTML = '';
+  { const b = document.createElement('button'), t = BOSSRUSH.best(diff); b.className = 'card rush';
+    b.innerHTML = `<img src="../assets/thumbs/rush.jpg" alt=""><span><b>BOSS RUSH</b><i>Big Greasy, The Unflushable, The Fatberg and The Rat King, back to back.</i><span class="st">${t ? 'BEST TIME ' + BOSSRUSH.fmt(t) : 'NOT CLEARED YET'}</span></span>`;
+    b.onclick = () => BOSSRUSH.begin(); $('#grid').appendChild(b); }
   GAMES.forEach((G, i) => {
     const best = store.get(G.id + '_' + diff) || 0;
     const b = document.createElement('button'); b.className = 'card';
@@ -222,26 +232,38 @@ function screen(id) { document.querySelectorAll('.scr').forEach(x => x.classList
 function openIntro(i) {
   cur = i; const G = GAMES[i]; phase = 'intro'; screen('intro'); $('#quit').style.display = 'none'; showPad();
   const HS = HEROES[hero];
-  const touch = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-  const ctl = touch ? (G.phone || (G.pad === false ? 'Tap the game.' : 'The pad on the left moves. The big button is ' + (G.act || 'GO') + '.')) : G.ctl;
+  const touch = DDTShell.mode === 'touch';
+  const ctl = touch ? (G.phone || phoneHelp(G)) : G.ctl, words = h => touch ? touchWords(G, h) : DDTShell.controls(h);
   const job = EMBED && DDT.param('job') ? `<div class="tag" style="color:#f7c418;margin:0">ON THE JOB: ${DDT.param('job')}</div>` : '';
   $('#introbox').innerHTML = `<div class="head">${job}<h2>${G.name}</h2><div class="tag">${G.tag} · ${DIFF_N[diff]}</div></div>
-    <ul>${G.how.map(h => `<li>${h}</li>`).join('')}</ul>
-    <div class="side"><div class="ctl">${touch ? 'PHONE' : 'KEYBOARD'}: ${ctl}</div>
+    <ul>${G.how.map(h => `<li>${words(h)}</li>`).join('')}</ul>
+    <div class="side"><div class="ctl"><span style="color:#9fb3d9">${touch ? 'PHONE' : DDTShell.mode === 'pad' ? 'CONTROLLER' : 'KEYBOARD'}</span><br>${DDTShell.controls(ctl)}</div>
     <div class="row"><button class="btn" id="go">START &gt;</button><button class="btn" id="back">ALL GAMES</button></div></div>`;
   $('#go').onclick = start; $('#back').onclick = toMenu; $('#go').focus();
   if (EMBED) $('#back').style.display = 'none';
   fitIntro();
 }
+// the how-to speaks phone on a phone: button names and thumbs, never SPACE and arrow keys
+function phoneHelp(G) {
+  if (G.pad === false) return 'Tap the game.';
+  const mv = G.dpad === 'lr' ? '◀ and ▶ sit under your thumbs.' : G.dpad === 'ud' ? '▲ and ▼ aim.' : G.dpad === 'stick' || G.dpad === 'omni' ? 'Put your ' + (((DDT.get() || {}).hand) === 'L' ? 'right' : 'left') + ' thumb down anywhere on that side and slide.' : 'The arrows move you.';
+  return mv + (G.act ? ` The big round button: ${G.act}.` : '') + (G.act2 && G.act2 !== G.act ? ` The other one: ${G.act2}.` : ''); }
+function touchWords(G, h) {
+  const act = G.act || 'TAP', sl = G.dpad === 'stick' || G.dpad === 'omni'; let t = String(h);
+  if (!G.act) t = t.replace(/Move the cursor and press SPACE to/, 'Tap a piece to');
+  t = t.replace(/Hold ▼ to hold your breath/, 'Hold HOLD BREATH').replace(/Blow a jetter bubble \(SPACE\)/, `Blow a jetter bubble (${act})`).replace(/HOLD SPACE/g, `HOLD ${act}`).replace(/Hold SPACE to SPIN/, 'Hold SPIN').replace(/Hold SPACE/g, `Hold ${act}`).replace(/Tap SPACE/g, `Tap ${act}`).replace(/(press|Press) SPACE/g, `$1 ${act}`).replace(/, SPACE to/g, `, hit ${act} to`).replace(/\bSPACE\b/g, act);
+  if (sl) t = t.replace('Move the grabber', 'Slide to move the grabber').replace(/with ▲ \(▼ backs up\)/, 'by sliding UP (DOWN backs up)').replace(/keep pushing ▲ hard/, 'keep pushing UP').replace(/with ◀ ▶/g, 'by sliding left and right').replace(/Jump with ▲\./, 'Slide UP to jump.').replace(/▶ \(or ▲\) feeds/, 'Slide RIGHT to feed').replace(/, ◀ pulls it back/, ', LEFT to pull it back').replace(/press ▼/g, 'slide DOWN');
+  return t.replace(/Pick a room \(◀ ▶\)/, 'Tap a room').replace(/\(▲ ▼ to choose, or tap it\)/, '(tap it)'); }
 function fitIntro() {   // shrink the text until the whole how-to fits on one screen
   const b = $('#introbox'); if (!b || !b.offsetParent) return;
   let fs = Math.min(17, b.clientWidth / 46); b.style.fontSize = fs + 'px';
   while (fs > 5 && (b.scrollHeight > b.clientHeight + 1 || b.scrollWidth > b.clientWidth + 1)) { fs -= 0.5; b.style.fontSize = fs + 'px'; }
 }
 addEventListener('resize', () => { if (phase === 'intro') fitIntro(); });
-function toMenu() { phase = 'menu'; screen('menu'); $('#quit').style.display = 'none'; showPad(); buildGrid(); }
-function quit() { const Gq = GAMES[cur]; if (Gq && Gq.leave) Gq.leave(s); if (SOLO) return DDT.nav(DDT.back('index.html')); openIntro(cur); }
-$('#quit').onclick = quit;
+function toMenu() { BOSSRUSH.on = false; phase = 'menu'; screen('menu'); $('#quit').style.display = 'none'; showPad(); buildGrid(); }
+function quit() { const Gq = GAMES[cur]; if (Gq && Gq.leave) Gq.leave(s); if (BOSSRUSH.on) return toMenu(); if (SOLO) return DDT.nav(DDT.back('index.html')); openIntro(cur); }
+$('#quit').onclick = quit; DDTShell.quit = quit; DDTShell.restart = () => start();
+addEventListener('ddt-input', () => { if (DDTShell.mode !== 'touch' && padOn) { padOn = false; showPad(); } else if (DDTShell.mode === 'touch' && !padOn) { padOn = true; showPad(); } if (phase === 'intro' && cur != null) openIntro(cur); });
 const NO_K = new Set(['kitty', 'beads', 'septic', 'pour', 'stairs', 'crawl', 'detective', 'flush', 'poop', 'superron', 'steamer']);   // games with no speed knob of their own: their clock runs a little faster instead
 function start() {
   const G = GAMES[cur];
@@ -253,9 +275,10 @@ function start() {
   if (NO_K.has(G.id)) s.spd = s.adapt; else s.k *= s.adapt;   /* after init, so games that set their own s.k still get it */ if (DDT.param('boots') === '1' && s.pantsMax) { s.pantsMax++; s.pants++; }   // boots or waders
   if (DDT.param('ppe') === '1' && s.pantsMax) { s.pantsMax++; s.pants++; }   // the PPE kit: a spare pair of pants: one more pair of pants in the messy games
   for (const k in held) { held[k] = 0; edge[k] = 0; } ptr.down = false; ptr.clicked = false;
-  phase = G.noReady ? 'play' : 'ready'; readyT = 1.6; screen(''); $('#quit').style.display = ''; showPad();   /* noReady: slow, story-ish games just start, no GET READY / GO! */
+  if (BOSSRUSH.on) BOSSRUSH.arm(s);
+  phase = G.noReady && !BOSSRUSH.on ? 'play' : 'ready'; readyT = 1.6; screen(''); $('#quit').style.display = ''; showPad();   /* noReady: slow, story-ish games just start, no GET READY / GO! */
 }
-function finish() {
+function finish() { if (BOSSRUSH.on) return BOSSRUSH.done(s.end); setTimeout(() => DDTShell.check(), 1500);
   const G = GAMES[cur], e = s.end; if (G.leave) G.leave(s); phase = 'result'; showPad(); store.set('seen_' + G.id, 1);
   const key = G.id + '_' + diff, prev = store.get(key) || 0, newBest = e.win && e.stars > prev; if (newBest) store.set(key, e.stars);
   const streak = e.win ? (store.get('streak') || 0) + 1 : 0; store.set('streak', streak);
@@ -285,35 +308,37 @@ let prevShake = 0, prevPants = null, endT = 0, oopsN = 0;
 const oops = e => { if (oopsN++ < 3) console.error('frame error:', e && e.stack || e); };
 function frame(ms) {
   g.setTransform(SCALE, 0, 0, SCALE, 0, 0); g.imageSmoothingEnabled = false;
-  const dt = Math.min(1 / 30, (ms - last) / 1000 || 0); last = ms;
+  window.DDT_PLAYING = phase === 'play' || phase === 'ready'; if (window.DDT_PAUSED) { last = ms; requestAnimationFrame(frame); return; }
+  let dt = Math.min(1 / 30, (ms - last) / 1000 || 0); last = ms; if (s && s.slowmo > 0 && phase === 'play') { s.slowmo -= dt; dt *= 0.28; }   /* the killing blow, in slow motion */
   if (phase === 'ready' || phase === 'play' || phase === 'result' || phase === 'ending') {
     const G = GAMES[cur];
     if (phase === 'play') {
       const I = { L: held.L, R: held.R, U: held.U, D: held.D, A: held.A, B: held.B, Lp: edge.L, Rp: edge.R, Up: edge.U, Dp: edge.D, Ap: edge.A, Bp: edge.B, ptr: { ...ptr } };
       for (const k in edge) edge[k] = 0; ptr.clicked = false;
+      if (BOSSRUSH.on) BOSSRUSH.time += dt;
       if (I.Ap) beep(880, .03, 'square', .025);
       try { G.update(s, dt * (s.spd || 1), I); } catch (e) { oops(e); }   /* never let one bad frame freeze the game */
-      if ((s.shake || 0) > prevShake + 0.01) beep(110, .18, 'sawtooth', .06, -40);
+      if ((s.shake || 0) > prevShake + 0.01) { beep(110, .18, 'sawtooth', .06, -40); DDTShell.buzz(90 + 420 * s.shake, 0.4 + s.shake); }
       prevShake = s.shake || 0;
       if (s.end) { phase = 'ending'; endT = 0.75; if (s.end.win) beep(880, .08); }   // hold on the final moment before the results slide in
     } else if (phase === 'ending') { endT -= dt; if (s.fx || s.pops) { try { if (typeof FX === 'function') FX(s, dt); } catch (e) {} } if (endT <= 0) finish();
     } else if (phase === 'ready') { readyT -= dt; for (const k in edge) edge[k] = 0; ptr.clicked = false; if (readyT <= 0) { phase = 'play'; beep(1046, .1); } }
     g.save();
-    if (s.shake > 0) { s.shake = Math.max(0, s.shake - dt); g.translate((Math.random() - .5) * 6, (Math.random() - .5) * 6); }
+    if (s.shake > 0) { s.shake = Math.max(0, s.shake - dt); if (DDTShell.opt('shake')) g.translate((Math.random() - .5) * 6, (Math.random() - .5) * 6); }
     try { G.draw(s, {}); } catch (e) { oops(e); for (let i = 0; i < 16; i++) g.restore(); g.save(); }   /* e.g. art still downloading on a slow connection */
     g.restore();
     if (phase === 'ending') { const k = Math.max(0, endT / 0.75); if (s.end.win) { g.globalAlpha = k * k * 0.55; R(0, 0, W, H, '#fff'); g.globalAlpha = 1; } else { g.globalAlpha = (1 - k) * 0.5; R(0, 0, W, H, '#200'); g.globalAlpha = 1; } }
-    if (phase === 'ready') { const go = readyT <= 0.8, k = go ? 1 + Math.max(0, readyT - 0.55) * 2.4 : 1; R(0, 110, W, 50, 'rgba(16,21,31,.85)'); T(go ? 'GO!' : 'GET READY', 240, 135, go ? '#7dffb0' : '#f7c418', 16 * k, 'center'); }
+    if (phase === 'ready') { const go = readyT <= 0.8, k = go ? 1 + Math.max(0, readyT - 0.55) * 2.4 : 1; R(0, 110, W, 50, 'rgba(16,21,31,.85)'); T(go ? 'GO!' : BOSSRUSH.on ? BOSSRUSH.title() : 'GET READY', 240, 135, go ? '#7dffb0' : '#f7c418', 16 * k, 'center'); }
   } else { R(0, 0, W, H, '#0b0e15'); }
   requestAnimationFrame(frame);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden && phase === 'play') { for (const k in held) held[k] = 0; openIntro(cur); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) for (const k in held) held[k] = 0; });   /* the shell pauses the game: your run is still there when you come back */
 
 // ---------- boot ----------
 const load = (k, src) => new Promise(r => { const i = new Image(); i.onload = () => { IMG[k] = i; r(); }; i.onerror = r; i.src = src; });
 const loadMG = () => fetch('../assets/mg/sizes.json').then(r => r.json()).then(o => Promise.all(Object.keys(o).map(n => load('mg_' + n, '../assets/mg/' + n + '.png')))).catch(() => {});
 const capped = (p, ms) => Promise.race([p, new Promise(r => setTimeout(r, ms))]);   // art helps, but never holds up the game
-Promise.all([capped(loadMG(), 12000),   /* wait for the art (first visit on a slow phone), but never forever */ load('matt', '../assets/matt_dance.png'), load('matt_more', '../assets/matt_more.png'), load('ron_sheet', '../assets/ron_sheet.png'), load('rod_port', '../assets/rod_normal.png'), ...['stare', 'annoyed', 'confused', 'gross', 'smug', 'laugh', 'shocked', 'happy', 'tired', 'panic', 'normal'].map(f => load('rodf_' + f, '../assets/rod_' + f + '.png')), load('matt_walk', '../assets/matt_walk.png'), load('rod_walk', '../assets/rod_walk.png'), load('rod', '../assets/rod_dance.png'), load('rod_more', '../assets/rod_more.png'), load('van', '../assets/van_left.png'), load('van_back', '../assets/van_back.png'), load('bg_yard3', '../assets/bg_yard3.png'),
+Promise.all([capped(loadMG(), 12000),   /* wait for the art (first visit on a slow phone), but never forever */ load('potguy', '../assets/cust/c9.png'), load('matt', '../assets/matt_dance.png'), load('matt_more', '../assets/matt_more.png'), load('ron_sheet', '../assets/ron_sheet.png'), load('rod_port', '../assets/rod_normal.png'), ...['stare', 'annoyed', 'confused', 'gross', 'smug', 'laugh', 'shocked', 'happy', 'tired', 'panic', 'normal'].map(f => load('rodf_' + f, '../assets/rod_' + f + '.png')), load('matt_walk', '../assets/matt_walk.png'), load('rod_walk', '../assets/rod_walk.png'), load('rod', '../assets/rod_dance.png'), load('rod_more', '../assets/rod_more.png'), load('van', '../assets/van_left.png'), load('van_back', '../assets/van_back.png'), load('bg_yard3', '../assets/ext/yard3_summer.webp'),
   document.fonts ? document.fonts.load('8px "Press Start 2P"').catch(() => {}) : 0]).then(() => {
     { const ld = $('#loading'); if (ld) ld.remove(); }
     buildGrid(); requestAnimationFrame(frame);

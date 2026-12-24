@@ -17,11 +17,13 @@
 </head>
 <body>
 <div id="wrap"><canvas id="c" width="1440" height="810"></canvas></div>
-<script src="../js/state.js?v=1795151329"></script>
-<script src="../js/music.js?v=1795151329"></script>
-<script src="../js/sfx.js?v=1795151329"></script>
-<script src="../js/calls.js?v=1795151329"></script>
-<script src="../js/placeholders.js?v=1795151329"></script>
+<script src="../js/state.js?v=1798076404"></script>
+<script src="../js/shell.js?v=1798076404"></script>
+<script src="../js/road.js?v=1798076404"></script>
+<script src="../js/music.js?v=1798076404"></script>
+<script src="../js/sfx.js?v=1798076404"></script>
+<script src="../js/calls.js?v=1798076404"></script>
+<script src="../js/placeholders.js?v=1798076404"></script>
 <script>
 DDT.root = '../';
 DDTMusic.play('van');
@@ -36,6 +38,7 @@ const FONT = n => `${n < 6 ? n + 1 : n}px "Press Start 2P", monospace`;   // not
 const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
 const E = (x, y, rx, ry, c, rot = 0) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2); g.fill(); };
 function T(s, x, y, c = '#fff', n = 8, al = 'left', sh = true) {
+  s = DDTShell.say(s);
   g.font = FONT(n); g.textAlign = al; g.textBaseline = 'middle';
   if (sh) { g.fillStyle = '#000'; g.fillText(s, x + 1, y + 1); }
   g.fillStyle = c; g.fillText(s, x, y);
@@ -58,6 +61,7 @@ let AC = null;
 function ac() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume(); } catch (e) {} return AC; }
 function tone(f, d, type = 'square', vol = 0.05, at = 0, f2 = null) {
   const a = ac(); if (!a) return;
+  vol *= DDTShell.sfx(); if (vol < 0.0002) return;
   const o = a.createOscillator(), v = a.createGain(), t = a.currentTime + at;
   o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
   v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(0.0001, t + d);
@@ -111,7 +115,7 @@ function cancellable(exec) {
   return new Promise((res, rej) => { const h = { rej }; pend.add(h); exec(v => { if (pend.has(h)) { pend.delete(h); res(v); } }); });
 }
 function cancelAll() { pend.forEach(h => h.rej('skip')); pend.clear(); tweens = []; dialog = null; game = null; }
-const wait = ms => cancellable(res => setTimeout(res, ms));
+const wait = ms => cancellable(res => setTimeout(function f() { window.DDT_PAUSED ? setTimeout(f, 120) : res(); }, ms));   // the pause menu holds the scene, too
 const ease = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
 function tween(o, k, to, ms, fn = ease) { return cancellable(res => tweens.push({ o, k, from: o[k], to, ms, t: 0, fn, res })); }
 function say(name, port, text, opts) { return cancellable(res => { dialog = { name, port, text, shown: 0, opts, sel: 0, res }; }); }
@@ -317,7 +321,7 @@ function dialogInput() {
 // ---------- top buttons ----------
 const BTN = { menu: [6, 4, 70, 14], skip: [W - 96, 4, 90, 14] };
 function drawButtons() {
-  for (const [k, [x, y, w, h]] of Object.entries(BTN)) { if (k === 'skip' && !DDT.DEV) continue; R(x, y, w, h, '#10151fcc'); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); T(k === 'menu' ? '< MENU' : 'SKIP >>', x + w / 2, y + 7.5, '#fff', 6, 'center', false); }
+  for (const [k, [x, y, w, h]] of Object.entries(BTN)) { if (k === 'skip' && !DDT.DEV) continue; R(x, y, w, h, '#10151fcc'); g.strokeStyle = '#fff'; g.lineWidth = 1; g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1); T(k === 'menu' ? 'II PAUSE' : 'SKIP >>', x + w / 2, y + 7.5, '#fff', 6, 'center', false); }
   if (DDT.DEV) T('DEV · ' + (cur + 1) + '/' + ORDER.length + ' ' + NAMES[ORDER[cur]], W / 2, 11, '#6f7fa8', 5, 'center', false);
 }
 
@@ -363,28 +367,10 @@ function splash() { DDTSfx.play('splash'); }
 // ---------- 23 Boulder Lane (January, Randolph) ----------
 const SNOW = Array.from({ length: 60 }, () => [Math.random() * W, Math.random() * H, rnd(8, 20)]);
 function snowfall() { const t = performance.now() / 1000; SNOW.forEach(([x, y, v]) => R((x + Math.sin(t + y) * 6) % W, (y + t * v) % H, 1, 1, '#fff')); }
-function farmhouse() {
-  if (typeof houseArt === 'function' && houseArt(16)) { exterior('house', 16, 0); return; }   // the red farmhouse (real art), dressed for January
-  const gr = g.createLinearGradient(0, 0, 0, 200); gr.addColorStop(0, '#9fb6cc'); gr.addColorStop(1, '#dfe7ee'); g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  g.fillStyle = '#8a9db0'; g.beginPath(); g.moveTo(0, 140); g.lineTo(90, 70); g.lineTo(170, 120); g.lineTo(260, 60); g.lineTo(380, 125); g.lineTo(480, 90); g.lineTo(480, 200); g.lineTo(0, 200); g.fill();
-  g.fillStyle = '#eef3f7'; g.beginPath(); g.moveTo(240, 74); g.lineTo(260, 60); g.lineTo(282, 72); g.lineTo(268, 70); g.lineTo(256, 76); g.fill();
-  for (let x = -10; x < W; x += 26) { g.fillStyle = '#2f4a3a'; g.beginPath(); g.moveTo(x, 196); g.lineTo(x + 13, 150 - (x * 7 % 19)); g.lineTo(x + 26, 196); g.fill(); }
-  R(0, 196, W, 74, '#f4f7fa'); for (let x = 0; x < W; x += 9) R(x, 196 + (x * 13 % 5), 6, 1, '#dbe3ea');
-  // house
-  R(150, 108, 190, 98, '#e9e4d6'); for (let y = 112; y < 206; y += 6) R(150, y, 190, 1, '#cfc8b6');
-  g.fillStyle = '#5a3b32'; g.beginPath(); g.moveTo(140, 110); g.lineTo(245, 58); g.lineTo(350, 110); g.fill();
-  g.fillStyle = '#f4f7fa'; g.beginPath(); g.moveTo(150, 104); g.lineTo(245, 58); g.lineTo(340, 104); g.lineTo(330, 104); g.lineTo(245, 64); g.lineTo(160, 104); g.fill();
-  R(286, 68, 12, 26, '#8a4a3a'); R(284, 66, 16, 4, '#f4f7fa');
-  R(176, 130, 26, 30, '#3a5a7a'); R(188, 130, 2, 30, '#e9e4d6'); R(176, 144, 26, 2, '#e9e4d6'); R(290, 130, 26, 30, '#3a5a7a'); R(302, 130, 2, 30, '#e9e4d6'); R(290, 144, 26, 2, '#e9e4d6');
-  R(232, 148, 26, 58, '#7a2e2e'); R(252, 176, 3, 3, '#d6b24a'); R(222, 144, 46, 4, '#5a3b32'); R(222, 206, 46, 4, '#9a9a9a');
-  // basement window, a little too brown...
-  R(194, 192, 20, 10, '#4a3218'); R(200, 194, 3, 3, '#6b4423');
-  // mailbox
-  R(390, 172, 4, 30, '#5a3b32'); R(380, 162, 24, 12, '#2a2a2a'); T('23', 392, 168, '#fff', 5, 'center', false);
-}
+function farmhouse() { exterior('house', 16, 0); }   // the farmhouse on Boulder Lane, deep in January
 function basementBG() {
   const art = artImg('bg_basement3');   // real basement: water heater on the right, cleanout on the stack in the corner
-  if (art) { WATER = 186; g.drawImage(art, 0, 0);   // sewage sits just over the cleanout cap
+  if (art) { WATER = 186; BGD(art);   // sewage sits just over the cleanout cap
     if (!LINE_CLEAR && Math.floor(performance.now() / 600) % 2) { const ax = 446, ay = 176; g.fillStyle = '#f7c418'; R(ax - 2, ay - 12, 4, 8, '#f7c418'); g.beginPath(); g.moveTo(ax - 6, ay - 4); g.lineTo(ax + 6, ay - 4); g.lineTo(ax, ay + 3); g.fill(); }   // slow-blinking arrow at the cleanout
     return; }
   R(0, 0, W, H, '#4a4a50');
@@ -434,15 +420,15 @@ function sewage(x0 = 0, x1 = W, top = WATER) {
 
 const SCENES = {};
 SCENES.arrive = async () => {
-  Object.assign(st, { vanX: -170, crew: false, rx: 54, mx: 80, gr: false, mBehind: true, rBehind: false });
+  Object.assign(st, { vanX: 500, crew: false, rx: 54, mx: 80, gr: false, mBehind: true, rBehind: false });
   view = () => {
     farmhouse();
     if (st.crew && st.mBehind) matt(st.mx, 228, st.mf || 6, 1.6);   // out the far side, behind the van
     if (st.crew && st.rBehind) rod(st.rx, 228, 8, 1.6);   // Rod's door: far side, up front
     van(st.vanX, 236);
-    if (st.gr) grant(artImg('bg_house2') ? EXT_DOOR.x : 245, artImg('bg_house2') ? EXT_DOOR.y : 208, 1.6, st.panic);
+    if (st.gr) grant(EXT_DOOR.x, EXT_DOOR.y, 0.9, st.panic);
     if (st.crew) { if (!st.mBehind) matt(st.mx, 238, st.mf || 6, 1.6); if (!st.rBehind) rod(st.rx, 238, st.rf || 6, 1.6); }
-    snowfall();
+    traffic();
   };
   await fadeIn(600);
   await card([clockStr(), '23 BOULDER LANE · RANDOLPH'], 1500);
@@ -699,13 +685,14 @@ function clockStr() {
 let last = performance.now(), started = false;
 function frame(now) {
   g.setTransform(SCALE, 0, 0, SCALE, 0, 0); g.imageSmoothingEnabled = false;
+  if (window.DDT_PAUSED) { last = now; ptr.clicked = false; for (const k in hit) delete hit[k]; requestAnimationFrame(frame); return; }
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
   for (const tw of tweens.slice()) {
     tw.t += dt * 1000; const p = Math.min(1, tw.t / tw.ms); tw.o[tw.k] = tw.from + (tw.to - tw.from) * tw.fn(p);
     if (p >= 1) { tweens.splice(tweens.indexOf(tw), 1); tw.res(); }
   }
   // buttons first
-  if (started && ptr.clicked && inBox(...BTN.menu)) { DDT.nav(DDT.root + (DDT.inCampaign() ? 'play.html' : 'index.html')); return; }
+  if (started && ptr.clicked && inBox(...BTN.menu)) { ptr.clicked = false; DDTShell.pause(); }
   if (started && DDT.DEV && ptr.clicked && inBox(...BTN.skip)) { ptr.clicked = false; runFrom(cur + 1); }
   if (!started) {
     R(0, 0, W, H, '#05070c'); stars();
@@ -714,6 +701,7 @@ function frame(now) {
     if (ptr.clicked || confirmHit()) { started = true; ac(); const q = new URLSearchParams(location.search).get('scene'); runFrom(Math.max(0, ORDER.indexOf(q))); }
   } else {
     try { view(); } catch (e) { if (!window.__vErr) { window.__vErr = 1; console.error("view error:", e && e.stack || e); } for (let i = 0; i < 16; i++) g.restore(); }   /* art still loading: skip the frame, never freeze */
+    window.DDT_HELD = !!game;
     if (game) { const gm = game; gm.update(dt); gm.draw(); }   // update may finish the game and clear it
     else if (!dialogInput() && st.waitTap && (ptr.clicked || confirmHit())) { const f = st.waitTap; st.waitTap = null; f(); }
     drawDialog();
