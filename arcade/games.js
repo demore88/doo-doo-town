@@ -482,7 +482,8 @@ GAMES.push({
       g.setLineDash([3, 4]); g.strokeStyle = 'rgba(70,90,110,.55)'; g.lineWidth = 2; g.beginPath();
       g.moveTo(s.ox + s.pipeC * s.Z + s.Z / 2, gy); g.lineTo(s.ox + s.pipeC * s.Z + s.Z / 2, gy + s.Z * 2.5); g.stroke(); g.setLineDash([]);
     }
-    g.strokeStyle = '#dde4ea'; g.lineWidth = 1;
+    for (let r = 0; r < s.Rw; r++) for (let c = r % 2; c < s.C; c += 2) R(s.ox + c * s.Z, gy + r * s.Z, s.Z, s.Z, 'rgba(70,110,165,.07)');   /* a faint checkerboard, so you can count squares in the snow */
+    g.strokeStyle = 'rgba(84,118,160,.38)'; g.lineWidth = 1;
     for (let c = 0; c <= s.C; c++) { g.beginPath(); g.moveTo(s.ox + c * s.Z + .5, gy); g.lineTo(s.ox + c * s.Z + .5, gy + s.Rw * s.Z); g.stroke(); }
     for (let r = 0; r <= s.Rw; r++) { g.beginPath(); g.moveTo(s.ox, gy + r * s.Z + .5); g.lineTo(s.ox + s.C * s.Z, gy + r * s.Z + .5); g.stroke(); }
     const cx = c => s.ox + c * s.Z + s.Z / 2, cy = r => gy + r * s.Z + s.Z / 2, show = !!s.reveal;
@@ -1696,7 +1697,7 @@ GAMES.push({
         this.say(s, 'THE POSSUM PRINCESS stops. She has never lost before.', () => { b.pose = 4; b.poseT = 1.2; });
         this.say(s, 'She is... impressed. She bats her eyes at you.');
         this.say(s, 'She takes your hand. She would like to go HOME now. (A crown on your map marks her kingdom.)', () => { this.gainXP(s, Math.round(b.F.pts * 1.35)); s.score += b.F.pts; s.won++; s.escort = true; b.out = 0.01; });
-        b.after = () => this.endFight(s); return; } this.say(s, b.F.venom ? `You squash the BROWN RECLUSE. +${b.F.pts} PTS` : b.F.possum ? `The POSSUM waddles off, offended. +${b.F.pts} PTS` : `The ${b.F.name} runs off! +${b.F.pts} PTS`, () => { const loot = b.F.king ? 4 : b.F.gary ? 3 : s.rnd() < [0.7, 0.63, 0.56][s.diff] ? 1 : 0;   /* most critters aren't carrying crackers */ s.crk += loot + (b.stolen || 0); if (b.stolen) (s.log = s.log || []).push(`You get your ${b.stolen} stolen cracker${b.stolen > 1 ? 's' : ''} back, too.`); this.gainXP(s, Math.round(b.F.pts * 1.35)); if (b.F.king) { BOSS.flag('ratking'); s.kingDone = true; try { if (window.DDT_SONGS && DDT_SONGS.unlock('under_the_trailer.mp3')) s.songU = { t: 0 }; } catch (e) {} }   /* beat him: his song unlocks */ if (loot) (s.log = s.log || []).push(`It dropped ${loot} peanut butter cracker${loot > 1 ? 's' : ''}. Where was it keeping those.`); s.score += b.F.pts; s.won++; b.pose = b.F.venom ? 7 : 3; b.poseT = 9; b.out = b.F.venom ? 0 : 0.01; TRL.cry(b.F); }); b.after = () => this.endFight(s); };
+        b.after = () => this.endFight(s); return; } this.say(s, b.F.venom ? `You squash the BROWN RECLUSE. +${b.F.pts} PTS` : b.F.possum ? `The POSSUM waddles off, offended. +${b.F.pts} PTS` : `The ${b.F.name} runs off! +${b.F.pts} PTS`, () => { const loot = b.F.king ? 4 : b.F.gary ? 3 : s.rnd() < [0.7, 0.63, 0.56][s.diff] ? 1 : 0;   /* most critters aren't carrying crackers */ s.crk += loot + (b.stolen || 0); if (b.stolen) (s.log = s.log || []).push(`You get your ${b.stolen} stolen cracker${b.stolen > 1 ? 's' : ''} back, too.`); this.gainXP(s, Math.round(b.F.pts * 1.35)); if (b.F.king) { BOSS.flag('ratking'); s.kingDone = true; s.slowmo = 0.6; try { if (window.DDT_SONGS && DDT_SONGS.unlock('under_the_trailer.mp3')) s.songU = { t: 0 }; } catch (e) {} }   /* beat him: his song unlocks */ if (loot) (s.log = s.log || []).push(`It dropped ${loot} peanut butter cracker${loot > 1 ? 's' : ''}. Where was it keeping those.`); s.score += b.F.pts; s.won++; b.pose = b.F.venom ? 7 : 3; b.poseT = 9; b.out = b.F.venom ? 0 : 0.01; TRL.cry(b.F); }); b.after = () => this.endFight(s); };
     b.wonFn = won; b.foeTurnFn = foeTurn;
     if (o.id === 'item') { s.bag = { sel: 0, battle: true }; return; }
     if (o.id === 'whack' && b.guards > 0) {   /* the guards are in the way: you have to get through them first */
@@ -2467,6 +2468,7 @@ GAMES.push({
     for (const b of s.bubs) { g.globalAlpha = 0.85; C(b.x, b.y, 11, 'rgba(159,209,255,.35)'); g.strokeStyle = '#9fd1ff'; g.lineWidth = 1.5; g.beginPath(); g.arc(b.x, b.y, 11, 0, 7); g.stroke(); g.globalAlpha = 1; R(b.x - 5, b.y - 6, 3, 3, '#fff');
       if (b.foe && b.foe.kind === 'bead') { C(b.x, b.y, 7, `hsl(${b.foe.hue * 360},75%,58%)`); C(b.x - 2, b.y - 3, 2, '#fff'); if (b.t > 4) T('!', b.x, b.y - 16, '#e9665a', 7, 'center'); }
       else if (b.foe) { const im = MG('sr_' + (b.foe.kind === 'wipe' ? 'wipe_6' : 'grease_6')); if (im) g.drawImage(im, b.x - 7, b.y - 7, 14, 14 * im.height / im.width); else if (b.foe.kind === 'wipe') R(b.x - 6, b.y - 5, 12, 10, '#f4f4f2'); else C(b.x, b.y, 6, '#c9a640'); if (b.t > 4) T('!', b.x, b.y - 16, '#e9665a', 7, 'center'); } }
+    { const gl = g.createRadialGradient(s.px, s.py - 13, 3, s.px, s.py - 13, 25); gl.addColorStop(0, 'rgba(255,238,190,.42)'); gl.addColorStop(1, 'rgba(255,238,190,0)'); g.fillStyle = gl; g.fillRect(s.px - 26, s.py - 40, 52, 52); }   // his headlamp: you can always find yourself in the dark kitchen
     if (!(s.inv > 0 && Math.floor(s.t * 12) % 2)) HERO_AT(s, s.px, s.py, 0.85, { face: s.face > 0 ? 'R' : 'L', force: true, horiz: true });   // half the old height, so the room has space
     DRAWFX(s);
     HUD(s, s.beads ? 'BEAD BOBBLE' : 'GREASE BOBBLE', s.TIME - s.t); PANTS(s, 6, 22);

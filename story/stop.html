@@ -17,13 +17,13 @@
 </head>
 <body>
 <div id="wrap"><canvas id="c" width="1440" height="810"></canvas></div>
-<script src="../js/state.js?v=1798067000"></script>
-<script src="../js/shell.js?v=1798067000"></script>
-<script src="../js/road.js?v=1798067000"></script>
-<script src="../js/calls.js?v=1798067000"></script>
-<script src="../js/placeholders.js?v=1798067000"></script>
-<script src="../js/music.js?v=1798067000"></script>
-<script src="../js/sfx.js?v=1798067000"></script>
+<script src="../js/state.js?v=1798076404"></script>
+<script src="../js/shell.js?v=1798076404"></script>
+<script src="../js/road.js?v=1798076404"></script>
+<script src="../js/calls.js?v=1798076404"></script>
+<script src="../js/placeholders.js?v=1798076404"></script>
+<script src="../js/music.js?v=1798076404"></script>
+<script src="../js/sfx.js?v=1798076404"></script>
 <script>
 DDT.root = '../';
 DDTMusic.play('van');   // you pull in with the van radio on; it goes off when the door shuts
@@ -349,7 +349,7 @@ const STOP_READY = Promise.all([
   STOP.port ? load(`../assets/${STOP.port}.png`).then(i => IMG.stopPort = i) : 0]);
 const DOOR = STOP.door || STOP_DOOR[STOP.id] || 236;
 if (!STOP.out) { artImg('ext:stop_' + STOP.id); artImg('in_' + STOP.id); artImg('ct_' + STOP.id); }
-const passing = () => { const sea = seaKey(); DDTRoad.front(g, 'road', [{ y: 291, d: 1, s: 1.14, v: 190, gap: 6 }], { sea, quiet: true }); };
+const passing = () => { const sea = seaKey(); DDTRoad.front(g, 'road', [{ y: 269, d: 1, s: 0.98, v: 185, gap: 5.5 }], { sea, quiet: true }); };
 const outside = () => IMG.stopOut ? BGD(IMG.stopOut) : storefront(STOP);
 const SCENES = {};
 SCENES.arrive = async () => {

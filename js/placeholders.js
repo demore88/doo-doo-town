@@ -298,7 +298,7 @@ function exterior(kind, seed, month) {
   DDTRoad.strip(g, ROAD_Y, sea);
 }
 // cars going by, in front of the crew. Call it last.
-function traffic(opt) { const sea = DDTRoad.sea(typeof MONTH !== 'undefined' ? MONTH : (DDT.get() || {}).month || 0); DDTRoad.front(g, 'road', [{ y: 263, d: -1, s: 0.92, v: 150, gap: 7 }, { y: 291, d: 1, s: 1.14, v: 190, gap: 9 }], { sea, night: typeof JOB !== 'undefined' && !!JOB.night, ...(opt || {}) }); }
+function traffic(opt) { const sea = DDTRoad.sea(typeof MONTH !== 'undefined' ? MONTH : (DDT.get() || {}).month || 0); DDTRoad.front(g, 'road', [{ y: 259, d: -1, s: 0.86, v: 150, gap: 6 }, { y: 269, d: 1, s: 0.98, v: 185, gap: 8 }], { sea, night: typeof JOB !== 'undefined' && !!JOB.night, ...(opt || {}) }); }
 
 // ---------- interiors ----------
 // real room art: one of several versions per room type, picked by the customer (or forced with JOB.roomArt)

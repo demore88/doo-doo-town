@@ -123,7 +123,7 @@
   #cut .opt:hover,#cut .opt:focus-visible{background:#2c6cd6;outline:none}
   #road{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;display:none;pointer-events:auto;touch-action:none}
   #cut .next{position:absolute;left:50%;transform:translateX(-50%);bottom:6%;font-size:1.2em;padding:.7em 1.2em;border-color:#f7c418;color:#f7c418;display:none;animation:blink 1.2s steps(2) infinite}
-  #panel{max-height:82%;overflow:auto}
+  #panel{max-height:88%;overflow:auto;padding-bottom:0 !important} #panel .bk{position:sticky;bottom:0;text-align:center;background:linear-gradient(#10151f00,#10151f 32%);padding:.7em 0 .9em} #panel .bk .btn{margin-top:0}   /* BACK is always on screen */
   .btn.dev{border-style:dashed;border-color:#9fb3d9;color:#9fb3d9}
   #panel .scn{display:block;width:100%;margin:.4em 0;text-align:left;font-size:.95em;padding:.5em .8em;min-width:0}
   #panel .grp{color:#f7c418;margin-top:.8em}
@@ -200,14 +200,14 @@ im.complete?setTimeout(show,150):(im.onload=()=>setTimeout(show,150),im.onerror=
 
 <audio id="music" src="assets/doo_doo_town.mp3" loop preload="auto"></audio>
 <audio id="call" src="assets/call_fluffernutter.mp3" preload="auto"></audio>
-<script src="js/state.js?v=1798067000"></script>
-<script src="js/shell.js?v=1798067000"></script>
-<script src="js/road.js?v=1798067000"></script>
-<script src="js/sfx.js?v=1798067000"></script>
-<script src="js/sqcalls.js?v=1798067000"></script>
-<script src="js/songs.js?v=1798067000"></script>
-<script src="js/drive3d.js?v=1798067000"></script>
-<script src="js/music.js?v=1798067000"></script>
+<script src="js/state.js?v=1798076404"></script>
+<script src="js/shell.js?v=1798076404"></script>
+<script src="js/road.js?v=1798076404"></script>
+<script src="js/sfx.js?v=1798076404"></script>
+<script src="js/sqcalls.js?v=1798076404"></script>
+<script src="js/songs.js?v=1798076404"></script>
+<script src="js/drive3d.js?v=1798076404"></script>
+<script src="js/music.js?v=1798076404"></script>
 <script>
 const W = 480, H = 270, LOOP_W = 6688;           // strip loop width at 270px tall
 const cv = document.getElementById('c'), g = cv.getContext('2d');
@@ -243,6 +243,7 @@ function draw(t) {
   g.drawImage(strip, -Math.floor(off), 0);
   if (LOOP_W - off < W) g.drawImage(strip, Math.floor(LOOP_W - off), 0);
 
+  oncoming();
   // exhaust out the back (right side), trailing behind
   if (Math.random() < 0.25) puffs.push({ x: VAN_X + 140, y: VAN_Y + 50, r: 2, a: 0.7 });
   for (const p of puffs) { p.x += 0.9; p.y -= 0.15; p.r += 0.05; p.a -= 0.012; }
@@ -262,15 +263,16 @@ function draw(t) {
   g.drawImage(matt, m.f * matt.width / 9, 0, matt.width / 9, matt.height, Math.round(VAN_X + 114 - MW / 2), Math.round(roof - MH + m.hop * 2), MW, MH); g.imageSmoothingEnabled = false;
 }
 
-function oncoming() { if (window.DDTRoad) DDTRoad.front(g, 'title', [{ y: 292, d: 1, s: 1.28, v: 250, gap: 4.5 }], { sea: 'summer', quiet: true }); }
-function loop(ms) { draw(ms / 1000); oncoming(); requestAnimationFrame(loop); }
+// the far lane: whole cars, wheels and all, coming the other way behind our van
+function oncoming() { if (window.DDTRoad) DDTRoad.front(g, 'title', [{ y: VAN_Y + 57, d: 1, s: 0.8, v: 235, gap: 3.4 }], { sea: 'summer', quiet: true }); }
+function loop(ms) { draw(ms / 1000); requestAnimationFrame(loop); }
 
 // ---------- menu ----------
 const $ = s => document.querySelector(s);
 const panel = $('#panel'), toast = $('#toast');
 function showPanel(html) {
-  panel.innerHTML = html + '<div style="text-align:center"><button class="btn" id="back">BACK</button></div>';
-  panel.style.display = 'block'; $('#back').onclick = hidePanel; $('#back').focus();
+  panel.innerHTML = html + '<div class="bk"><button class="btn" id="back">BACK</button></div>';
+  panel.style.display = 'block'; $('#back').onclick = hidePanel; $('#back').focus({ preventScroll: true }); panel.scrollTop = 0;   /* long lists open at the top */
 }
 function hidePanel() { panel.style.display = 'none'; const b = document.querySelector('#menu .btn'); b && b.focus(); }
 function say(msg) { toast.textContent = msg; toast.style.display = 'block'; clearTimeout(say.t); say.t = setTimeout(() => toast.style.display = 'none', 2600); }
@@ -354,7 +356,7 @@ document.querySelectorAll('#menu .btn').forEach(b => b.onclick = () => {
     Sound effects from <a href="https://www.zapsplat.com" target="_blank" style="color:#9fd0e0">zapsplat.com</a><br>
     Toilet 3D model: "Toilet" by Osian3D (<a href="https://www.fab.com/listings/86bf065a-5c59-4c05-9637-16e2c03d9c13" target="_blank" style="color:#9fd0e0">Fab</a>), licensed <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" style="color:#9fd0e0">CC BY 4.0</a>. Changed: rendered to pixel art, recolored, water added.<br><br>
     Mt. Washington Sewer &amp; Drain Cleaning<br>603-356-6555 · 603-752-2145<br>
-    <img src="assets/nes_logo.jpg" alt="No End Studios" style="width:70%;max-width:320px;margin:10px auto 2px;display:block"><a href="https://noendstudios.com" target="_blank" style="color:#9fd0e0">noendstudios.com</a> · <a href="privacy.html" target="_blank" style="color:#9fd0e0">Privacy Policy</a>`);
+    <img src="assets/nes_panel.png" alt="No End Studios" style="width:58%;max-width:300px;max-height:14vh;object-fit:contain;margin:8px auto 2px;display:block"><a href="https://noendstudios.com" target="_blank" style="color:#9fd0e0">noendstudios.com</a> · <a href="privacy.html" target="_blank" style="color:#9fd0e0">Privacy Policy</a>`);
   if (a === 'biz') showPanel(`<h3 style="color:#f7c418">GET A GAME FOR YOUR BUSINESS</h3>
     <div style="display:flex;align-items:flex-end;justify-content:center;gap:10px;margin:0 0 8px"><img src="assets/nes_panel.png" alt="No End Studios" style="width:68%;max-width:420px;max-height:15vh;object-fit:contain;align-self:center"><canvas id="bizmatt" width="227" height="378" style="position:static;display:block;height:min(96px,19vh);width:min(58px,11.5vh);flex:none"></canvas></div>
     <div style="color:#fff;margin-bottom:8px">Plumber? Drain guy? Any local business?<br>Want a game like this one, built from <span style="color:#7dffb0">your</span> crew and <span style="color:#7dffb0">your</span> real job stories, to share with your customers?</div>

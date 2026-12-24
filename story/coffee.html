@@ -17,11 +17,11 @@
 </head>
 <body>
 <div id="wrap"><canvas id="c" width="1440" height="810"></canvas></div>
-<script src="../js/state.js?v=1798067000"></script>
-<script src="../js/shell.js?v=1798067000"></script>
-<script src="../js/road.js?v=1798067000"></script>
-<script src="../js/music.js?v=1798067000"></script>
-<script src="../js/sfx.js?v=1798067000"></script>
+<script src="../js/state.js?v=1798076404"></script>
+<script src="../js/shell.js?v=1798076404"></script>
+<script src="../js/road.js?v=1798076404"></script>
+<script src="../js/music.js?v=1798076404"></script>
+<script src="../js/sfx.js?v=1798076404"></script>
 <script>
 DDT.root = '../';
 DDTMusic.play('van');   // you pull in with the van radio on; it goes off when the door shuts
@@ -376,7 +376,7 @@ const MENU = [
 async function lines(list) { for (const [n, p, t] of list) await say(n, p, t); }
 
 const big = im => { g.save(); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, W, H); g.restore(); };
-const passing = () => { const sea = DDTRoad.sea(DDT.get().month || 0); DDTRoad.sky(g, 'ext', sea === 'summer' ? 'none' : sea, 0.8); DDTRoad.front(g, 'road', [{ y: 263, d: -1, s: 0.92, v: 150, gap: 8 }, { y: 291, d: 1, s: 1.14, v: 190, gap: 8 }].slice(1), { sea, quiet: true }); };
+const passing = () => { const sea = DDTRoad.sea(DDT.get().month || 0); DDTRoad.sky(g, 'ext', sea === 'summer' ? 'none' : sea, 0.8); DDTRoad.front(g, 'road', [{ y: 259, d: -1, s: 0.86, v: 150, gap: 7 }, { y: 269, d: 1, s: 0.98, v: 185, gap: 8 }].slice(1), { sea, quiet: true }); };
 const SCENES = {};
 SCENES.arrive = async () => {
   Object.assign(st, { vanX: 500, crew: false, rx: 70, mx: 110, ra: 1, ma: 1, rf: 8, mf: 6, mBehind: true, rBehind: false });   // Rod: driver door, our side

@@ -56,7 +56,7 @@ const BOSS = {
       for (const b of s.shots) if (b.y > -50 && Math.abs(b.x - q.x) < q.sz * 0.33 && Math.abs(b.y - q.y) < q.sz * 0.3) { b.y = -99; q.hp--; q.fl = 0.14; s.score += 25; PUFF(s, b.x, b.y < 0 ? q.y + q.sz * 0.25 : b.y, '#f4efe2', 6, 70); SFX('squish', { vol: 0.28, rate: 1.25 }); }
       if (!q.half && q.hp <= q.max * 0.45) { B.split = true; const hh = Math.max(3, Math.ceil(q.max * 0.24)); BOSS.boom(s, q.x, q.y, ['#f4efe2', '#d9d2c2'], 6); POP(s, q.x, q.y - 44, 'R I I I P', '#f7c418'); SFX('boss_growl', { vol: 0.7, rate: 1.5 }); q.hp = 0; B.base = 0;
         for (const d of [-1, 1]) B.L.push({ x: q.x + d * 36, y: q.y, hp: hh, max: hh, sz: 66, t: q.t, atk: 1 + (d > 0 ? 0.9 : 0), st: 'drift', ph: d * 1.6, dir: d, fl: 0.2, half: true, home: d > 0 ? 62 : 104 }); break; }
-      else if (q.half && q.hp <= 0) { BOSS.boom(s, q.x, q.y, ['#f4efe2', '#9fd1ff'], 4); POP(s, q.x, q.y - 20, 'GONE!', '#7dffb0'); const o = B.L.find(z => z.half && z.hp > 0); if (o) o.atk = Math.min(o.atk, 0.5); else { B.dead = 0.01; B.L = [q]; s.shake = 0.7; s.drips = []; s.sheets = []; SFX('ut_win', { vol: 0.8 }); s.foes = [{ x: -999, y: 40, k: 'wipe', pts: 0, hp: 9e9, wob: 0, ghost: 1 }]; return; } } }
+      else if (q.half && q.hp <= 0) { BOSS.boom(s, q.x, q.y, ['#f4efe2', '#9fd1ff'], 4); POP(s, q.x, q.y - 20, 'GONE!', '#7dffb0'); const o = B.L.find(z => z.half && z.hp > 0); if (o) o.atk = Math.min(o.atk, 0.5); else { s.slowmo = 0.6; B.dead = 0.01; B.L = [q]; s.shake = 0.7; s.drips = []; s.sheets = []; SFX('ut_win', { vol: 0.8 }); s.foes = [{ x: -999, y: 40, k: 'wipe', pts: 0, hp: 9e9, wob: 0, ghost: 1 }]; return; } } }
     for (const z of s.sheets) { z.t += dt; if (z.t > 0.95 && z.len < 256) { if (!z.len) { SFX('metal_knock', { vol: 0.25, rate: 0.7 }); } z.len = Math.min(256, z.len + 900 * dt); } if (z.len > 215 && z.t < 1.6 && Math.abs(s.px - z.x) < z.w / 2 + 3) this.hurtBoss(s, 'WRAPPED UP'); }
     s.sheets = s.sheets.filter(z => z.t < 1.95); s.foes = [{ x: -999, y: 40, k: 'wipe', pts: 0, hp: 9e9, wob: 0, ghost: 1 }]; };
   G.draw = function (s) {
@@ -93,7 +93,7 @@ const BOSS = {
     else if (B.st === 'spitup') { const N = 2 + (B.hp <= B.max / 2 ? 1 : 0) + s.diff; if (B.t > 0.45 + B.n * 0.28 && B.n < N) { B.n++; const T0 = 0.9, tx = s.px + (s.rnd() - 0.5) * 70; s.bg.push({ x: B.x, y: B.y - H2 * 0.7, vx: (tx - B.x) / T0, vy: (s.py - 12 - (B.y - H2 * 0.7)) / T0 - 0.5 * 700 * T0 }); SFX('bead_drop', { vol: 0.5, rate: 0.7 }); } if (B.t > 0.9 + N * 0.28) { B.st = 'idle'; B.w = 1 + s.rnd() * 0.5; } }
     else if (B.st === 'slide') { if (B.t < 0.6) { B.x += Math.sin(B.t * 70) * 1.2; } else { B.x += B.dir * 250 * rage * dt; if (B.x < hw || B.x > W - hw || B.t > 2) { s.shake = 0.35; SFX('metal_clunk', { vol: 0.6 }); B.st = 'idle'; B.w = 1.5; } } }
     else if (B.st === 'foam') { B.left -= dt; B.y += (FL - 26 + Math.sin(B.t * 3) * 4 - B.y) * Math.min(1, dt * 4); if (Math.hypot(B.x - s.px, (B.y - H2 / 2) - (s.py - 12)) < hw + 16) { B.hp--; B.foam = 0; B.hit = 0.9; s.score = (s.score || 0) + 500; BOSS.boom(s, B.x, B.y - H2 / 2, ['#f2b23a', '#9fd1ff', '#fff'], 7); POP(s, B.x, B.y - H2 - 10, ['POP!', 'CHUNK OFF!', 'TAKE THAT!'][B.hp % 3], '#7dffb0'); SFX('bead_chain', { vol: 0.8 }); s.vx = (s.px < B.x ? -1 : 1) * 230; s.vy = -230; s.on = false; s.inv = Math.max(s.inv, 1.6);
-        if (B.hp <= 0) { B.dead = 0.01; B.st = 'dead'; s.waves = []; s.bg = []; for (const f of s.foes) f.st = 'gone'; s.shake = 0.8; SFX('ut_win', { vol: 0.8 }); return; } B.st = 'fall'; B.vy = -120; B.w = 1; s.loot.push({ x: B.x, y: B.y - 20, vy: -90, kind: 'soap' }); }
+        if (B.hp <= 0) { s.slowmo = 0.6; B.dead = 0.01; B.st = 'dead'; s.waves = []; s.bg = []; for (const f of s.foes) f.st = 'gone'; s.shake = 0.8; SFX('ut_win', { vol: 0.8 }); return; } B.st = 'fall'; B.vy = -120; B.w = 1; s.loot.push({ x: B.x, y: B.y - 20, vy: -90, kind: 'soap' }); }
       else if (B.left <= 0) { B.foam = 0; B.st = 'fall'; B.vy = 0; POP(s, B.x, B.y - H2, 'HE SHOOK IT OFF!', '#e9665a'); } }
     B.x = clamp(B.x, hw, W - hw);
     if (B.st !== 'foam' && B.hit <= 0) for (const b of s.bubs) if (!b.dead && !b.foe && Math.abs(b.x - B.x) < hw + 6 && b.y > B.y - H2 - 6 && b.y < B.y + 4) { b.dead = true; B.foam++; B.fl = 0.15; POP(s, b.x, b.y - 8, B.foam >= 3 ? 'FOAMED! POP HIM!' : `${B.foam}/3`, '#9fd1ff'); SFX('bead_pop' + (1 + B.foam), { vol: 0.5 }); if (B.foam >= 3) { B.st = 'foam'; B.left = [4.5, 3.8, 3.2][s.diff]; B.t = 0; B.vx = B.vy = 0; } }
@@ -137,7 +137,7 @@ const FATBERG = {
     if (Math.abs(p.x - B.x) < hw * 0.82 && p.y > top - 2 && p.y - 22 < B.y) {
       if (p.vy > 40 && p.y - top < 16 && B.inv <= 0 && !hot) { B.hp--; B.inv = 1.1; p.vy = -400; s.airJump = true; s.score += 1000; s.shake = 0.45; SFX('squish'); s.texts.push({ x: B.x, y: top - 10, txt: '1000', t: 0.9 }); for (let i = 0; i < 9; i++) s.debris.push({ x: B.x + (Math.random() - 0.5) * 50, y: top + 10, vx: (Math.random() - 0.5) * 240, vy: -180 - Math.random() * 120, t: 1 });
         B.y = GY; B.vy = 0; go('think'); if (B.hp === Math.floor(B.max / 2)) { s.items.push({ x: clamp((A0 + A1) / 2, p.x - 90, p.x + 90), y: 150, vx: 0, vy: 0, rise: 0.1 }); s.quip('half', "He's coming apart. And he had an ESPRESSO in there?"); SFX('boss_growl', { vol: 0.8, rate: 1.25 }); }
-        if (B.hp <= 0) { B.dead = 0; s.globs = []; s.rings = []; for (const f of s.foes) if (f.x > A0 - 20 && !f.dead) f.dead = 0.01; SFX('ut_win'); s.shake = 0.8; s.quip('bossdown', "You flattened a fatberg with your BOOTS. ...I'll allow it."); } }
+        if (B.hp <= 0) { s.slowmo = 0.6; B.dead = 0; s.globs = []; s.rings = []; for (const f of s.foes) if (f.x > A0 - 20 && !f.dead) f.dead = 0.01; SFX('ut_win'); s.shake = 0.8; s.quip('bossdown', "You flattened a fatberg with your BOOTS. ...I'll allow it."); } }
       else if (s.inv <= 0 && B.inv <= 0) { hurt(s, false); p.vx = (p.x < B.x ? -1 : 1) * 190; if (hot && p.y - top < 16) s.quip('hot', "Not when he's glowing! He's HOT, Ron!"); } }
     for (const o of s.globs) { o.vy += 700 * dt; o.x += o.vx * dt; o.y += o.vy * dt; if (o.y > GY) { o.dead = true; s.debris.push({ x: o.x, y: GY - 4, vx: -50, vy: -90, t: 0.4 }, { x: o.x, y: GY - 4, vx: 50, vy: -90, t: 0.4 }); } if (!o.dead && s.inv <= 0 && Math.abs(o.x - p.x) < 9 && o.y > p.y - 24 && o.y < p.y) { o.dead = true; hurt(s, false); } } s.globs = s.globs.filter(o => !o.dead);
     for (const q of s.rings) { q.x += q.d * 200 * dt; q.l -= 200 * dt; if (s.inv <= 0 && p.on && Math.abs(q.x - p.x) < 11) hurt(s, false); } s.rings = s.rings.filter(q => q.l > 0 && q.x > A0 - 10 && q.x < A1 + 30);
@@ -167,3 +167,40 @@ const KINGFIGHT = {
     T(typeof DDTShell !== 'undefined' && DDTShell.mode === 'pad' ? 'Ⓐ WHEN IT HITS THE LINE' : typeof DDTShell !== 'undefined' && DDTShell.mode === 'touch' ? 'TAP THE SCREEN WHEN IT HITS THE LINE' : 'SPACE WHEN IT HITS THE LINE', cx, cy + 21, Q.lock > 0 ? '#e9665a' : '#fff', 5, 'center'); if (Q.lock > 0) T('TOO EARLY', cx, cy + 0.5, '#ff8a7a', 7, 'center');
     if (Q.pop && Q.pop.t < 0.6) T(Q.pop.x, cx, cy - 30 - Q.pop.t * 26, Q.pop.c, 11, 'center'); },
 };
+
+/* ===================== BOSS RUSH: all four, back to back, against the clock ===================== */
+const BOSSRUSH = {
+  LIST: [['bubble', 'BIG GREASY'], ['flush', 'THE UNFLUSHABLE'], ['superron', 'THE FATBERG'], ['crawl', 'THE RAT KING']],
+  on: false, i: 0, time: 0, falls: 0,
+  best(d) { try { return JSON.parse(localStorage.getItem('ddt_rush_' + d)) || 0; } catch (e) { return 0; } },
+  fmt: t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'),
+  begin() { this.on = true; this.i = 0; this.time = 0; this.falls = 0; this.go(); },
+  go() { cur = GAMES.findIndex(q => q.id === this.LIST[this.i][0]); start(); },
+  arm(s) {   // drop straight into the fight
+    const id = GAMES[cur].id;
+    if (id === 'flush' || id === 'bubble') s.foes = [];
+    else if (id === 'superron') { s.p.x = (SR_LEVEL.len - 41) * SR_TILE + 46; s.big = true; }
+    else if (id === 'crawl') { s.lvl = 5; s.hpMax = s.hp = 55; s.lives = 0; s.tipped = true; GAMES[cur].ambush(s, TRL.FOES.find(f => f.king)); s.battle.talk = null; BOSS.intro(s, 'THE RAT KING', 'Three hundred generations. One drip.', 'ut_ratking', '#c08adf'); s.bi.king = true; }
+  },
+  title() { return `BOSS ${this.i + 1} OF ${this.LIST.length}`; },
+  done(e) {   // called instead of the normal results
+    const G = GAMES[cur]; if (G.leave) G.leave(s); phase = 'result'; showPad();
+    const last = e.win && this.i === this.LIST.length - 1, stat = `<p style="text-align:center">TIME ${this.fmt(this.time)}${this.falls ? ' · ' + this.falls + ' RETR' + (this.falls > 1 ? 'IES' : 'Y') : ''}</p>`;
+    let h, btn;
+    if (last) { const b0 = this.best(diff), nb = !b0 || this.time < b0; if (nb) localStorage.setItem('ddt_rush_' + diff, JSON.stringify(Math.round(this.time * 10) / 10)); BOSS.flag('rush'); SFX('ut_win', { vol: 0.8 });
+      h = `<div class="big" style="color:#f7c418">DRAINS: CLEAR</div><p style="text-align:center">Four bosses. One crew. Nobody shook your hand.</p>${stat}<div class="best">${nb ? 'NEW BEST TIME!' : 'BEST ' + this.fmt(b0)}</div>`; btn = '<button class="btn" id="rn">AGAIN</button>'; }
+    else if (e.win) { h = `<div class="big" style="color:#7bd65b">${this.LIST[this.i][1]} IS DOWN</div><p style="text-align:center">Next up: ${this.LIST[this.i + 1][1]}.</p>${stat}`; btn = '<button class="btn" id="rn">NEXT BOSS &gt;</button>'; }
+    else { this.falls++; h = `<div class="big" style="color:#e9665a">${this.LIST[this.i][1]} WINS</div><p style="text-align:center">Shake it off. You pick up right here.</p>${stat}`; btn = '<button class="btn" id="rn">TRY HIM AGAIN</button>'; }
+    $('#resbox').innerHTML = h + `<div class="row">${btn}<button class="btn" id="all">ALL GAMES</button></div>`; screen('result'); const win = e.win;
+    $('#rn').onclick = () => { if (last) return this.begin(); if (win) this.i++; this.go(); }; $('#all').onclick = toMenu; $('#rn').focus(); setTimeout(() => DDTShell.check(), 900);
+  },
+};
+{ // the Rat King, on his own: his entrance, and the rush ends the moment he goes down
+  const G = GAMES.find(q => q.id === 'crawl'), up0 = G.update, dr0 = G.draw;
+  G.update = function (s, dt, I) { if (s.bi && s.bi.king) { s.t += dt; BOSS.step(s, dt, I); return; } up0.call(this, s, dt, I);
+    if (BOSSRUSH.on && !s.end && !s.battle) s.end = s.kingDone ? { win: true, stars: 3, line: '' } : { win: false, stars: 0, line: '' }; };
+  G.draw = function (s) { dr0.call(this, s); if (s.bi && s.bi.king) BOSS.draw(s); };
+}
+{ const G = GAMES.find(q => q.id === 'superron'), up0 = G.update;   // in the rush, flattening the Fatberg is the finish line
+  G.update = function (s, dt, I) { up0.call(this, s, dt, I); if (BOSSRUSH.on && !s.end && s.bossDone && !s.boss) s.end = { win: true, stars: 3, line: '' }; };
+}

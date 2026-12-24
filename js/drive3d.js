@@ -22,9 +22,9 @@ function drive3d(choice, opts) {
   // who's driving decides the top speed: Rod tops out at 40, Matt at 60
   const DRIVER = (opts.driver || ((DDT.get() || {}).today || {}).lead || 'rod') === 'matt' ? 'matt' : 'rod', TOP = (opts.endless || opts.rival ? 50 : DRIVER === 'matt' ? 60 : 40) * MPH;   /* the Driving Game: 50 mph top, whoever drives */
   // slow & steady = relaxed but long · normal = normal · hammer down = hard (more traffic, more critters, everyone's in a hurry)
-  const MODE = [{ cruise: 0.72, cars: 6, onc: 0.35, crit: 3, blink: 0.015, trucks: 0.02 },     // cars = how many are around you at once
-                { cruise: 0.86, cars: 9, onc: 0.4, crit: 5, blink: 0.03, trucks: 0.02 },
-                { cruise: 1.0, cars: 10, onc: 0.4, crit: 8, blink: 0.05, trucks: 0.02 }][choice];   /* log trucks: about 1 in 50 */
+  const MODE = [{ cruise: 0.72, cars: 8, onc: 0.5, crit: 3, blink: 0.015, trucks: 0.02 },     // cars = how many are around you at once
+                { cruise: 0.86, cars: 12, onc: 0.52, crit: 5, blink: 0.03, trucks: 0.02 },
+                { cruise: 1.0, cars: 13, onc: 0.52, crit: 8, blink: 0.05, trucks: 0.02 }][choice];   /* log trucks: about 1 in 50 */
   const CRUISE = MODE.cruise * TOP * (choice === 2 ? 0.92 : 1), BOOST = TOP;
   const LANE = [-2 / 3, 0, 2 / 3, 4 / 3, 2, -4 / 3];   /* 0 and 5 come at you (5 only where the road opens up); 1-4 go your way (3 and 4 only where it opens up) */                           // left lane = oncoming · the two on the right go our way
   const TRACK = 1450;                                        // ~35-65 s depending on driver and mode
@@ -451,8 +451,8 @@ function drive3d(choice, opts) {
       } else px -= seg.curve * ratio * ratio * dt * 0.42;
       // off the road: grass (or a snowbank) slows you down hard
       const RT = seg.rt || 1, LT = seg.lt || -1, offR = px < LT || px > RT, outBy = px < LT ? LT - px : px - RT;
-      if ((SNOW || opts.endless || RACE) && outBy > -0.04) { px = px < LT + 0.1 ? LT + 0.16 : RT - 0.16; speed *= Math.pow(DRIFT ? 0.06 : 0.35, dt);   /* no hiding on the shoulder: the bank kicks you back into the lane */ shake = Math.max(shake, 0.15); if (!draw.bankT || t - draw.bankT > 2) { draw.bankT = t; say('SNOWBANK!', 0.8); } }   /* the plow berm won't let you off the road */
-      if (offR) { const deep = SNOW && outBy > 0.1, floor = (deep ? 0.07 : SNOW ? 0.15 : 0.22) * MAX; if (live) { penalty += dt * (deep ? 0.9 : 0.4); offT = (offT || 0) + dt; } /* stuck in it: minutes tick away */ if (speed > floor) speed = floor + (speed - floor) * Math.pow(0.1, dt); /* grass/snow drags you to a crawl, never backwards */ shake = Math.max(shake, 0.08); if (SNOW && Math.abs(px) > 1.15) { px = Math.sign(px) * 1.15; if (msgT <= 0) say('SNOWBANK!', 0.8); } }
+      if ((SNOW || opts.endless || RACE) && outBy > -0.04) { px = px < LT + 0.1 ? LT + 0.16 : RT - 0.16; speed *= Math.pow(DRIFT ? 0.06 : 0.35, dt);   /* no hiding on the shoulder: the bank kicks you back into the lane */ shake = Math.max(shake, 0.15); if (!draw.bankT || t - draw.bankT > 2) { draw.bankT = t; say(SNOW ? 'SNOWBANK!' : DRIFT ? 'DITCH!' : 'SOFT SHOULDER!', 0.8); } }   /* the plow berm won't let you off the road */
+      if (offR) { const deep = SNOW && outBy > 0.1, floor = (deep ? 0.07 : SNOW ? 0.15 : 0.22) * MAX; if (live) { penalty += dt * (deep ? 0.9 : 0.4); offT = (offT || 0) + dt; } /* stuck in it: minutes tick away */ if (speed > floor) speed = floor + (speed - floor) * Math.pow(0.1, dt); /* grass/snow drags you to a crawl, never backwards */ shake = Math.max(shake, 0.08); if (SNOW && Math.abs(px) > 1.15) { px = Math.sign(px) * 1.15; if (msgT <= 0) say(SNOW ? 'SNOWBANK!' : DRIFT ? 'DITCH!' : 'SOFT SHOULDER!', 0.8); } }
       px = Math.max(LT - 0.6, Math.min(RT + 0.6, px));
       if (live) { pos += speed * dt; play += dt; if (opts.endless && px > LT + 0.08 && px < RT - 0.08) distPts += speed * dt / (SEG * SEG_PER_MI) * 100 * Math.pow(Math.min(1, speed / TOP), 1.5); }   /* points only while you're in a lane */   /* 100 a mile flat out; crawling earns a lot less */
       // frost heaves bounce the van

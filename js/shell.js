@@ -64,7 +64,10 @@ window.DDTShell = (() => {
     if (!best && (dir === 'U' || dir === 'D')) best = dir === 'D' ? L[0] : L[L.length - 1];
     if (best) { best.focus(); best.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); try { DDTSfx.play('ui_tap', { vol: 0.35 }); } catch (e) {} } return true;
   }
+  // nothing highlighted yet? Ⓐ / ENTER presses the obvious button (START, CONTINUE, NEXT BOSS)
+  const primary = sc => [...sc.querySelectorAll('[data-first],#go,#rn,#cont,#again2,#again')].find(shown) || null;
   const DIRK = { ArrowLeft: 'L', ArrowRight: 'R', ArrowUp: 'U', ArrowDown: 'D' };
+  document.addEventListener('keydown', e => { if (e.key !== 'Enter' || e.repeat || !e.isTrusted) return; const sc = domMenu(); if (!sc || items(sc).includes(document.activeElement)) return; const d = primary(sc); if (d) { e.preventDefault(); e.stopImmediatePropagation(); d.click(); } }, true);
   document.addEventListener('keydown', e => {   // PC: arrows drive every button menu the same way the controller does
     if (DIRK[e.key] && domMenu()) { if (move(DIRK[e.key])) { e.preventDefault(); e.stopImmediatePropagation(); } }
   }, true);
@@ -88,7 +91,7 @@ window.DDTShell = (() => {
     if (hit('view')) tapK('m');
     const dom = domMenu();
     if (dom) { releaseAll(); for (const k of ['L', 'R', 'U', 'D']) if (again(k)) move(k);
-      if (hit('a')) { const L = items(dom), f = document.activeElement; if (L.includes(f)) { f.click(); quietUntil = now + 140; } else move('D'); }
+      if (hit('a')) { const L = items(dom), f = document.activeElement; if (L.includes(f)) { f.click(); quietUntil = now + 140; } else { const d = primary(dom); if (d) { d.click(); quietUntil = now + 140; } else move('D'); } }
       if (hit('b')) { const bk = document.querySelector('#ddt-shell.on [data-back],#panel #back,#intro.on #back,#result.on #all,#result.on #cont,.scr#menu.on #home'); if (bk && shown(bk)) { bk.click(); quietUntil = now + 140; } } }
     else if (window.DDT_DRIVING) { key('ArrowLeft', S.L); key('ArrowRight', S.R); key('ArrowUp', S.rt || S.a); key('ArrowDown', S.lt || S.b); key('x', S.x || S.rb || S.lb); if (hit('a') || hit('b')) nudgeDom(); }
     else if (PAGE === 'arcade') { key('ArrowLeft', S.L); key('ArrowRight', S.R); key('ArrowUp', S.U); key('ArrowDown', S.D); key(' ', S.a || S.x || S.rt); key('Shift', S.b || S.y || S.lt || S.rb || S.lb); }
@@ -195,6 +198,7 @@ window.DDTShell = (() => {
     ['fat', '🧈', 'BERG BUSTER', 'Beat THE FATBERG', () => flag('fatberg') || star('superron') > 0],
     ['wipe', '👻', 'NOT FLUSHABLE', 'Beat THE UNFLUSHABLE in Pipe Invaders', () => flag('unflushable')],
     ['grease', '🍳', 'TRAP CLEANED', 'Beat BIG GREASY in Grease Bobble', () => flag('biggreasy')],
+    ['rush', '🥊', 'DRAIN THE SWAMP', 'Clear BOSS RUSH in the arcade', () => flag('rush')],
     ['wed', '💍', 'IN SICKNESS AND IN SEWAGE', 'Get married under the trailer', () => flag('wed')],
     ['drift', '🏁', 'MOUNTAIN KING', 'Beat the Clog Kings down the Auto Road', () => ((LS.get('ddt_songs', {}).unl) || []).includes('too_sexy_for_this_truck.mp3')],
     ['race', '🚐', 'FASTER THAN THE CROWN', 'Win a Clog Kings race', () => (LS.get('ddt_race_wins', 0) || 0) > 0 || (stt().racesWon || 0) > 0],

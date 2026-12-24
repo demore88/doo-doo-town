@@ -2,7 +2,7 @@
    Pages and scripts: network first (so updates show up right away), cache when offline.
    Art: network first too (a cheap 'not modified' check), falling back to the cache if the signal is slow or gone.
    Music: served from the cache, refreshed in the background (big files). */
-const CACHE = 'ddt-v6';
+const CACHE = 'ddt-v7';
 const CORE = ['./', './index.html', './app.html', './play.html', './arcade/index.html', './arcade/games.js', './arcade/bosses.js',
   './story/job.html', './story/stop.html', './story/coffee.html', './story/fluffernutter.html', './story/alien.html',
   './js/calls.js', './js/shell.js', './js/road.js', './js/drive3d.js', './js/sqcalls.js', './js/banter.js', './js/music.js', './js/songs.js', './js/placeholders.js', './js/sfx.js', './js/state.js',
